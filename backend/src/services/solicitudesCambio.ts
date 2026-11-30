@@ -6,6 +6,7 @@ import { PROGRAMA_FRIJOL, PROGRAMA_MAIZ } from '../utils/programas';
 import {
   CAMPOS_PERSONALES, CampoPersonal, ErrorEdicion, escribirCampo, esCampoPersonal, estadoDeCampos, normalizarValor, valorActual,
 } from './edicionUnica';
+import { liberarSiYaCoincide } from './diferenciasIdentidadFrijol';
 
 export const DIAS_VENCIMIENTO = 7;
 export const NOMBRE_PROGRAMA: Record<string, string> = { [PROGRAMA_MAIZ]: 'Maíz', [PROGRAMA_FRIJOL]: 'Frijol' };
@@ -143,6 +144,8 @@ export async function resolverSolicitud(
       `INSERT INTO productor_cambios (productor_id, campo, valor_anterior, valor_nuevo, usuario_id, programa, consume_edicion, solicitud_id, aprobado_por)
        VALUES ($1,$2,$3,$4,$5,$6,TRUE,$7,$8)`,
       [s.producer_id, campo, ahora, n.valor, s.solicitante_id, s.programa_solicitante, id, quien.id]);
+    // Un registro de frijol marcado por diferencias con RENAPO sale de "requiere corrección" cuando el cambio aprobado las resuelve
+    await liberarSiYaCoincide(client, Number(s.producer_id));
     await client.query(`UPDATE solicitud_cambio SET estado='aprobada', resuelto_por=$2, resuelto_en=NOW(), visto_por_solicitante=FALSE WHERE id=$1`, [id, quien.id]);
     await client.query('COMMIT');
     return { estado: 'aprobada', mensaje: 'Solicitud aprobada. El cambio ya se aplicó.' };

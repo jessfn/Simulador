@@ -13,6 +13,8 @@ import Paso2Productor from './pasos/Paso2Productor';
 import Paso3Complementaria from './pasos/Paso3Complementaria';
 import FormularioCultivo from './pasos/FormularioCultivo';
 import { useCatalogos } from './useRegistro';
+import DiferenciasRenapo from './DiferenciasRenapo';
+import type { DiferenciaIdentidad } from './DiferenciasRenapo';
 import { borradorNuevo, esCurp, validarComplementaria, validarCultivo, validarProductor } from './validacion';
 import type { Borrador, ParcelaExistente } from './tipos';
 
@@ -25,6 +27,7 @@ interface Detalle {
   datos: { producer_id: number; curp: string; nombres: string; apellido_paterno: string; apellido_materno: string | null; sexo: 'H' | 'M' | null; fecha_nacimiento: string | null; telefono: string | null; correo: string | null };
   frijol_productor: Record<string, unknown> | null; parcelas: ParcelaExistente[]; cultivos: Cultivo[];
   verificacion_identidad: 'verificada' | 'pendiente' | 'no_valida'; estatus_registro: string;
+  diferencias_identidad?: DiferenciaIdentidad[];
 }
 
 const etiquetaCiclo = (c: { cycle_type: string; cycle_year: number }) => c.cycle_type === 'OI' ? `OI ${c.cycle_year}-${String((c.cycle_year + 1) % 100).padStart(2, '0')}` : c.cycle_type === 'PV' ? `PV ${c.cycle_year}` : `Anual ${c.cycle_year}`;
@@ -219,6 +222,11 @@ export default function DetalleProductorFrijolPage() {
               <button onClick={verificarCurp} disabled={guardando} className="w-full min-h-[52px] rounded-2xl bg-red-600 text-white font-bold disabled:opacity-60">{guardando ? 'Verificando…' : 'Verificar de nuevo'}</button>
             </div>
           </section>
+        )}
+
+        {d.verificacion_identidad === 'verificada' && d.estatus_registro === 'requiere_correccion' && (
+          <DiferenciasRenapo producerId={d.datos.producer_id} diferencias={d.diferencias_identidad ?? []}
+            alResolver={async () => { await cargar(); setMsg('Se usaron los datos de RENAPO. El registro quedó enviado.'); }} />
         )}
 
         <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:items-start">
