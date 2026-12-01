@@ -1,6 +1,8 @@
 import { Router, Response } from 'express';
 import pool from '../config/database';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { parcelaDeMaiz } from '../utils/programas';
+import { ordenParcelaPrincipal } from '../utils/parcelaPrincipal';
 
 const router = Router();
 
@@ -40,7 +42,8 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response): Promis
     let up_id = bodyUpId;
     if (!up_id) {
       const upR = await pool.query(
-        'SELECT up_id FROM up WHERE productor_id = $1 LIMIT 1',
+        // Sin up_id: la parcela principal de maíz (antes podía tocar una parcela de frijol)
+        `SELECT up_id FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`,
         [producer_id]
       );
       if (upR.rows.length === 0) {
