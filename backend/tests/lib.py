@@ -132,12 +132,34 @@ def remoto(cmd):
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.stdout
 
+# El simulador de identidad revisa '/tmp/identidad_caida'; Node y Python la resuelven igual (en Windows, en la raíz de la unidad)
+_BANDERA_CAIDA = pathlib.Path('/tmp/identidad_caida')
+
 def identidad_caida(activa):
     """Simula que RENAPO y SADER no responden (solo funciona con IDENTIDAD_SIMULADA=true en el servidor de pruebas)."""
-    remoto('touch /tmp/identidad_caida' if activa else 'rm -f /tmp/identidad_caida')
+    if REMOTE_SHELL:
+        remoto('touch /tmp/identidad_caida' if activa else 'rm -f /tmp/identidad_caida'); return
+    if activa:
+        _BANDERA_CAIDA.parent.mkdir(exist_ok=True); _BANDERA_CAIDA.touch()
+    elif _BANDERA_CAIDA.exists():
+        _BANDERA_CAIDA.unlink()
+
+def _entorno_base_de_pruebas():
+    """Variables DB_* tomadas de TEST_DATABASE_URL: la tarea corre contra la base de pruebas y nunca contra la de backend/.env."""
+    import urllib.parse
+    url = urllib.parse.urlparse(os.environ['TEST_DATABASE_URL'])
+    return dict(os.environ, DB_HOST=url.hostname or 'localhost', DB_PORT=str(url.port or 5432), DB_USER=urllib.parse.unquote(url.username or ''),
+                DB_PASSWORD=urllib.parse.unquote(url.password or ''), DB_NAME=url.path.lstrip('/'), IDENTIDAD_SIMULADA='true', NODE_ENV='development')
 
 def correr_job_verificacion():
-    return remoto(f'cd {BACKEND_DIR} && node dist/jobs/frijolVerificacion.js 2>&1 | tail -1')
+    if REMOTE_SHELL:
+        return remoto(f'cd {BACKEND_DIR} && node dist/jobs/frijolVerificacion.js 2>&1 | tail -1')
+    # En local se corre el código fuente (el mismo que el backend de pruebas con ts-node); sin ts-node, el compilado
+    con_ts_node = (BACKEND / 'node_modules' / 'ts-node').exists()
+    comando = ['node', '-r', 'ts-node/register/transpile-only', 'src/jobs/frijolVerificacion.ts'] if con_ts_node else ['node', 'dist/jobs/frijolVerificacion.js']
+    salida = subprocess.run(comando, cwd=BACKEND, env=_entorno_base_de_pruebas(), capture_output=True, text=True, encoding='utf-8', errors='replace')
+    lineas = (salida.stdout + salida.stderr).strip().splitlines()
+    return lineas[-1] if lineas else ''
 
 # ---------- resultados ----------
 def ok(nombre, cond, extra=''):
@@ -153,7 +175,12 @@ def curp_nueva(consonantes, sexo='H'):
     """CURP inventada con formato válido. Las 3 letras del medio activan el simulador de identidad (REN, SAD, FAL, INV, CAI, CAD)."""
     pref = 'Z' + ''.join(random.choices(string.ascii_uppercase, k=3))
     fecha = f"{random.randint(65, 99)}{random.randint(1, 12):02d}{random.randint(1, 28):02d}"
-    return f"{pref}{fecha}{sexo}DG{consonantes}{random.choice(string.ascii_uppercase)}{random.randint(0, 9)}"
+    # Posición 17 con dígito = nacido antes de 2000 (con letra la CURP indicaría 20xx y el servidor guardaría nacimientos en el futuro)
+    return f"{pref}{fecha}{sexo}DG{consonantes}{random.randint(0, 9)}{random.randint(0, 9)}"
+
+def fecha_de_curp(curp):
+    """Fecha de nacimiento que dice la CURP (las de curp_nueva son de 19xx). El servidor exige que coincida con la capturada."""
+    return f"19{curp[4:6]}-{curp[6:8]}-{curp[8:10]}"
 
 _REG = {}
 def regiones():
@@ -185,7 +212,7 @@ def cuerpo(curp, estado='10', area=3.0, siembra='2026-07-10', cosecha='2026-10-2
     lat += random.uniform(0, 0.25); lng += random.uniform(0, 0.25)
     b = {
         'productor': {'producer_id': None, 'curp': curp, 'nombres': 'Frijolero', 'apellido_paterno': 'De Prueba', 'apellido_materno': 'Uno',
-                      'sexo': 'H', 'fecha_nacimiento': '1980-05-10', 'telefono': '6181234567', 'correo': None, 'verificacion_token': token},
+                      'sexo': curp[10] if curp[10] in 'HM' else 'H', 'fecha_nacimiento': fecha_de_curp(curp), 'telefono': '6181234567', 'correo': None, 'verificacion_token': token},
         'frijol_productor': {'total_ups_declaradas': total, 'participa_programas_sader': True, 'programas_sader': ['fertilizantes_bienestar', 'otro_sader'],
                              'programas_sader_otro': 'Programa estatal', 'organizacion': 'SPR Los Llanos', 'seguro_agricola': 'cadena', 'seguro_agricola_nombre': None},
         'parcela': {'up_id': None, 'nombre': 'El Bajio', 'numero_up': numero, 'state_id': estado, 'municipality_id': muni, 'localidad_id': localidad_de(muni),

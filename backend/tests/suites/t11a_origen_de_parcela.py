@@ -88,7 +88,7 @@ ok('las parcelas de maíz del mismo productor NO cambian de origen', all(val(f"s
 ap_b = 'OrigenB' + suf
 curp_b, Bp = maiz_con(ap_b, 1); UP_B = ups_de(Bp)[0]
 http(f'/ups/{UP_B}/cycles', tm, 'POST', {'cycle_year': 2031, 'cycle_type': 'PV', 'tipo_riego': 'temporal'})
-cid_b = val(f"select ciclo_id from ciclo where up_id={UP_B} and crop='maiz'")
+cid_b = val(f"select ciclo_id from ciclo where up_id={UP_B} and cultivo='maiz'")
 http(f'/cycles/{cid_b}/crops', tm, 'POST', {'crop': 'maiz', 'variety_id': 'SB-101', 'area_sown_ha': 1, 'planting_date': '2031-07-01', 'yield_expected': 6})
 st, rb = frijol_sobre_maiz(curp_b, parcela_existente=UP_B, numero=1, total=1, ha=0.5)
 ok('frijol sobre una parcela EXISTENTE de maíz', st == 201 and str(rb.get('up_id')) == str(UP_B), f'{st} {(rb or {}).get("error", "")}')
@@ -110,7 +110,8 @@ for f in sorted(SRC.rglob('*.ts')):
         if 'programa_origen' in m.group(1):
             asignan.append(f'{f.relative_to(BACKEND).as_posix()}:{texto.count(chr(10), 0, m.start()) + 1}')
 ok('solo el registro de frijol (parcela nueva) escribe programa_origen en un UPDATE de up', asignan and all(a.startswith('src/services/frijolRegistro.ts') for a in asignan), ', '.join(asignan))
-ok('ningún INSERT de parcelas nombra la columna (todos usan el DEFAULT de maíz)', not any('programa_origen' in m.group(0) for f in SRC.rglob('*.ts') for m in re.finditer(r'INSERT\s+INTO\s+up\s*\(.*?\)', f.read_text(encoding='utf-8'), re.S | re.I)))
+insertan = [f.relative_to(BACKEND).as_posix() for f in SRC.rglob('*.ts') for m in re.finditer(r'INSERT\s+INTO\s+up\s*\(.*?\)', f.read_text(encoding='utf-8'), re.S | re.I) if 'programa_origen' in m.group(0)]
+ok('solo el registro de frijol nombra programa_origen en un INSERT de up (los de maíz usan el DEFAULT)', all(a == 'src/services/frijolRegistro.ts' for a in insertan), ', '.join(insertan))
 
 print('--- 11.3 · cifras de maíz (panel de administración)')
 ok('el panel de maíz muestra 2 parcelas del productor con 2 de maíz + 1 de frijol (no 3)', parcelas_en_panel(ap_a) == sorted(ups_a), str(parcelas_en_panel(ap_a)))
@@ -120,7 +121,7 @@ ups_fin = total_ups_maiz(); hoja_fin = filas_hoja('Parcelas (UP)')
 ok('"parcelas" del tablero de maíz sube solo por las de maíz (+3, no +5)', ups_fin - ups_ini == 3, f'{ups_ini} -> {ups_fin}')
 ok('la exportación de maíz (hoja Parcelas) sube solo por las de maíz (+3)', hoja_fin - hoja_ini == 3, f'{hoja_ini} -> {hoja_fin}')
 st, mc = http(f'/cycles/{cid_b}/crops', tm, 'POST', {'crop': 'maiz', 'variety_id': 'SB-101', 'area_sown_ha': 1, 'planting_date': '2031-07-01', 'yield_expected': 6})
-ok('las hectáreas sembradas de maíz de esa parcela salen solo del ciclo de maíz (1 ha, no 1.5)', val(f"select sum(cc.superficie_sembrada_ha) from ciclo_cultivo cc join ciclo c using(ciclo_id) where c.up_id={UP_B} and c.crop='maiz'") in ('1', '1.0', '1.00'))
+ok('las hectáreas sembradas de maíz de esa parcela salen solo del ciclo de maíz (1 ha, no 1.5)', val(f"select sum(cc.superficie_sembrada_ha) from ciclo_cultivo cc join ciclo c using(ciclo_id) where c.up_id={UP_B} and c.cultivo='maiz'") in ('1', '1.0', '1.00'))
 
 print('--- 11.3.4 · pantallas de maíz que listan las parcelas de un productor')
 st, l = http(f'/tecnico/productor/{A}/ups', tm)

@@ -1,27 +1,11 @@
 # -*- coding: utf-8 -*-
 """T13 · Registro de frijol marcado por diferencias con RENAPO: motivo visible, "usar los datos de RENAPO" y salida al corregir."""
-import sys, os, pathlib, subprocess, urllib.parse
+import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from lib import *
 
-# Con el servidor de pruebas en esta misma máquina (TEST_REMOTE_SHELL vacío) la bandera y la tarea se manejan aquí, también en Windows
-LOCAL = not REMOTE_SHELL
-BANDERA_CAIDA = pathlib.Path('/tmp/identidad_caida')  # Node y Python la resuelven igual: en Windows queda en la raíz de la unidad
-
-def servicios_caidos(activos):
-    if not LOCAL: identidad_caida(activos); return
-    if activos: BANDERA_CAIDA.parent.mkdir(exist_ok=True); BANDERA_CAIDA.touch()
-    elif BANDERA_CAIDA.exists(): BANDERA_CAIDA.unlink()
-
-def reverificar():
-    if not LOCAL: return correr_job_verificacion()
-    # La tarea se conecta a la base de pruebas de TEST_DATABASE_URL, nunca a la de backend/.env
-    url = urllib.parse.urlparse(os.environ['TEST_DATABASE_URL'])
-    entorno = dict(os.environ, DB_HOST=url.hostname or 'localhost', DB_PORT=str(url.port or 5432), DB_USER=urllib.parse.unquote(url.username or ''),
-                   DB_PASSWORD=urllib.parse.unquote(url.password or ''), DB_NAME=url.path.lstrip('/'), IDENTIDAD_SIMULADA='true', NODE_ENV='development')
-    salida = subprocess.run(['node', '-r', 'ts-node/register/transpile-only', 'src/jobs/frijolVerificacion.ts'], cwd=BACKEND, env=entorno,
-                            capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return (salida.stdout + salida.stderr).strip().splitlines()[-1:]
+servicios_caidos = identidad_caida
+reverificar = correr_job_verificacion
 
 def estado_de(productor_id):
     return val(f"select verificacion_identidad||'|'||estatus_registro from productor_programa where productor_id={productor_id} and programa='frijol_afb'")
@@ -33,7 +17,8 @@ def registro_con_datos_distintos(token):
         if st != 409: return st, registro
     return st, registro
 
-t1 = login(EM('frijol1')); t2 = login(EM('frijol2'))
+# Sesiones nuevas: en la corrida completa la sesión guardada de frijol2 puede estar cerrada por otra suite (una sesión activa por cuenta)
+t1 = login(EM('frijol1'), PASS); t2 = login(EM('frijol2'), PASS)
 
 print('--- A. Registros marcados por diferencias con RENAPO')
 servicios_caidos(True)

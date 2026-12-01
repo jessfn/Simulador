@@ -46,7 +46,7 @@ ok('la parcela de frijol NO se tocó (misma ubicación y sigue con origen frijol
 ok('tiene ahora dos parcelas: la de frijol y la nueva de maíz', val(f"select count(*) from up where productor_id={bc['producer_id']}") == '2' and val(f"select count(*) from up where productor_id={bc['producer_id']} and programa_origen='simac_maiz'") == '1')
 st, cy = http('/productor/ciclo', tp, 'POST', {'cycle_year': 2026, 'cycle_type': 'PV', 'hectareas_sembradas': 1.0, 'fecha_siembra': '2026-07-01', 'variedad_nombre': 'SB-101'})
 ok('registra su ciclo de maiz (en su parcela de maíz)', st == 201, f'{st} {(cy or {}).get("error", "")}')
-ok('el ciclo de maíz quedó en la parcela de maíz, no en la de frijol', val(f"select count(*) from ciclo where up_id={up_frijol} and crop='maiz'") == '0')
+ok('el ciclo de maíz quedó en la parcela de maíz, no en la de frijol', val(f"select count(*) from ciclo where up_id={up_frijol} and cultivo='maiz'") == '0')
 ok('queda con su programa de frijol intacto y el de maiz asignado', val(f"select count(*) from productor_programa pp join productor p using(productor_id) where p.curp='{cA}' and programa='frijol_afb'") == '1')
 st, d = http(f'/frijol/productores/{bc["producer_id"]}', t1)
 ok('el tecnico de frijol sigue viendo su registro', st == 200 and d.get('cultivos'), str(st))
