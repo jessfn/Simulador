@@ -47,6 +47,7 @@ import senasicaRoutes from './routes/senasica';
 import exportarBdRoutes from './routes/exportar-bd';
 import chatRoutes, { adminChatRouter } from './routes/chat';
 import frijolRoutes from './routes/frijol';
+import frijolMapasRoutes from './routes/frijol-mapas';
 import { scheduleBodegaDailyJobs } from './jobs/bodegaDailyJobs';
 import { schedulePreciosCron } from './jobs/preciosCron';
 import { scheduleFrijolVerificacion } from './jobs/frijolVerificacion';
@@ -173,6 +174,7 @@ app.use('/api/productor/disponibilidad', disponibilidadRoutes);
 app.use('/api/productor', productorRoutes);
 app.use('/api/fotos-verificacion', fotosVerificacionRoutes);
 app.use('/api/tecnico', tecnicoRoutes);
+app.use('/api/frijol/mapas', frijolMapasRoutes);   // mapas sin conexión de Frijol (antes de /api/frijol)
 app.use('/api/frijol', frijolRoutes);
 app.use('/api/admin/tecnicos', adminTecnicosRoutes);
 app.use('/api/admin/frijol', adminFrijolRoutes);

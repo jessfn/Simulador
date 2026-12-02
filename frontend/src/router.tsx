@@ -100,6 +100,7 @@ import FrijolEntradaPage from './pages/FrijolEntradaPage';
 import FrijolTableroPage from './pages/frijol/FrijolTableroPage';
 import ElegirProgramaPage from './pages/frijol/ElegirProgramaPage';
 import FrijolPerfilPage from './pages/frijol/FrijolPerfilPage';
+import MapasSinConexionPage from './pages/frijol/mapas/MapasSinConexionPage';
 import NuevoRegistroPage from './pages/frijol/NuevoRegistroPage';
 import RegistrosPage from './pages/frijol/RegistrosPage';
 import DetalleProductorFrijolPage from './pages/frijol/DetalleProductorFrijolPage';
@@ -491,6 +492,7 @@ export const router = createBrowserRouter([{
       { path: 'productor/:id', element: <DetalleProductorFrijolPage /> },
       { path: 'solicitudes', element: <SolicitudesFrijolPage /> },
       { path: 'perfil', element: <FrijolPerfilPage /> },
+      { path: 'mapas', element: <MapasSinConexionPage /> },
     ],
   },
   {

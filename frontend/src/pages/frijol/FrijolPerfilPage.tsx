@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Phone, Mail, MapPin, KeyRound, LogOut, Check, X, Edit2, Loader2, AlertTriangle, BadgeCheck } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/auth';
@@ -152,6 +152,12 @@ export default function FrijolPerfilPage() {
                   : resumenZona(perfil.zona).map(z => <p key={z} className="text-[13px] text-slate-700 leading-relaxed">{z}</p>)}
               </div>
             </section>
+            {(user?.programas || []).includes(PROGRAMA_FRIJOL) && (
+              <Link to="/frijol/tecnico/mapas"
+                className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-white px-5 py-3.5 text-[14px] font-semibold text-[#1A5C38] hover:bg-[#eef8f2]">
+                <MapPin size={15} /> Mapas sin conexión
+              </Link>
+            )}
           </>
         )}
 
