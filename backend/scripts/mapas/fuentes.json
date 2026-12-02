@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "nota": "Únicas fuentes que acepta el constructor de paquetes de referencia (R9.1). Todas son productos oficiales del INEGI bajo sus Términos de Libre Uso. Las rutas locales se pasan por la línea de comandos; aquí solo se registran los productos.",
+  "terminos": { "nombre": "Términos de Libre Uso de la Información del INEGI", "enlace": "https://www.inegi.org.mx/inegi/terminos.html", "consultados": "2026-11-20" },
+  "fuentes": {
+    "inegi-mg-2025": {
+      "productor": "INEGI",
+      "producto": "Marco Geoestadístico Integrado, Encuesta Intercensal 2025",
+      "version": "2025-11",
+      "archivo_original": "marco_geoestadistico_2025.zip",
+      "sha256_original": "0b5467cc5454919ea5eb62cce4a078d404e5348a01918b6c9cf120cb44a00cf4",
+      "capas": ["00ent", "00mun", "00l", "00lpr"],
+      "enlace": "https://www.inegi.org.mx/temas/mg/#descargas",
+      "licencia": "INEGI Libre Uso",
+      "atribucion": "Fuente: INEGI, Marco Geoestadístico Integrado, Encuesta Intercensal 2025."
+    },
+    "inegi-rnc-2025": {
+      "productor": "INEGI",
+      "producto": "Red Nacional de Caminos 2025",
+      "version": "2025-12",
+      "archivo_original": "red_nacional_caminos_2025.zip",
+      "sha256_original": "f6cb5dcb5d52b29461146830edc6050ac7e0022ba7d81558995629547c96ed6e",
+      "capas": ["red_vial"],
+      "enlace": "https://sinegi.page.link/1R7x",
+      "licencia": "INEGI Libre Uso",
+      "atribucion": "Fuente: INEGI, Red Nacional de Caminos 2025."
+    },
+    "inegi-ageeml-0012": {
+      "productor": "INEGI",
+      "producto": "Catálogo Único de Claves de Áreas Geoestadísticas Estatales, Municipales y Localidades (AGEEML), tal como está en la migración 0012 del repositorio",
+      "version": "2026-11-13",
+      "archivo_original": "backend/db/migrations/0012_catalogo_localidades.sql",
+      "uso": "Solo claves y nombres de localidades, para coincidir con el selector del registro. Sus coordenadas no se usan para las localidades que también están en el Marco Geoestadístico.",
+      "enlace": "https://www.inegi.org.mx/app/ageeml/",
+      "licencia": "INEGI Libre Uso",
+      "atribucion": "Nombres de localidades: INEGI, AGEEML."
+    }
+  },
+  "aviso_transformacion": "Información transformada por SIMAC (recorte, simplificación y cambio de formato)."
+}
