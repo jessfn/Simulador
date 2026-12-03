@@ -215,7 +215,8 @@ def cuerpo(curp, estado='10', area=3.0, siembra='2026-07-10', cosecha='2026-10-2
                       'sexo': curp[10] if curp[10] in 'HM' else 'H', 'fecha_nacimiento': fecha_de_curp(curp), 'telefono': '6181234567', 'correo': None, 'verificacion_token': token},
         'frijol_productor': {'total_ups_declaradas': total, 'participa_programas_sader': True, 'programas_sader': ['fertilizantes_bienestar', 'otro_sader'],
                              'programas_sader_otro': 'Programa estatal', 'organizacion': 'SPR Los Llanos', 'seguro_agricola': 'cadena', 'seguro_agricola_nombre': None},
-        'parcela': {'up_id': None, 'nombre': 'El Bajio', 'numero_up': numero, 'state_id': estado, 'municipality_id': muni, 'localidad_id': localidad_de(muni),
+        'parcela': {'up_id': None, 'nombre': f'El Bajio {numero}',   # nombre distinto por parcela: el servidor rechaza nombres repetidos del mismo productor
+                    'numero_up': numero, 'state_id': estado, 'municipality_id': muni, 'localidad_id': localidad_de(muni),
                     'documento_propiedad': 'certificado_parcelario', 'documento_propiedad_otro': None, 'water_regime': 'temporal',
                     'poligono': poligono(lat, lng, area), 'area_real_ha': None},
         'semillas': {'se_dedica_produccion_semillas': False, 'trabajo_con_prosebien': False, 'usara_prosebien_pv': True},
