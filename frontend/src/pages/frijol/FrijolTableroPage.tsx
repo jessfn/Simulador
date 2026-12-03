@@ -11,7 +11,17 @@ import { ResumenSolicitudes } from '../../components/solicitudes/SolicitudesCamb
 import { NOMBRES_PASOS } from './tipos';
 import type { Borrador } from './tipos';
 
-interface Contadores { total: number; enviados: number; pendientes_verificacion: number; requieren_correccion: number }
+interface Contadores { total: number; enviados: number; pendientes_verificacion: number; requieren_correccion: number; datos_distintos_renapo?: number }
+
+// El motivo cambia lo que hay que hacer: corregir la CURP o revisar los datos que no coinciden con RENAPO
+function textoCorreccion(contadores: Contadores): string {
+  const datosDistintos = contadores.datos_distintos_renapo ?? 0;
+  const curpNoValida = contadores.requieren_correccion - datosDistintos;
+  const partes = [];
+  if (curpNoValida > 0) partes.push(`${curpNoValida} con CURP no válida`);
+  if (datosDistintos > 0) partes.push(`${datosDistintos} con datos distintos a RENAPO`);
+  return partes.join(' y ') + '.';
+}
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -63,7 +73,7 @@ export default function FrijolTableroPage() {
         <button onClick={() => navigate('/frijol/tecnico/registros?estatus=requiere_correccion')} className={`${tarjeta} bg-red-50 border border-red-200 flex items-center gap-3 hover:bg-red-100/70`}>
           <AlertTriangle className="text-red-600 flex-shrink-0" size={22} />
           <span className="flex-1"><span className="block text-[15px] font-bold text-red-800">{contadores.requieren_correccion} registro{contadores.requieren_correccion === 1 ? ' necesita' : 's necesitan'} corrección</span>
-            <span className="block text-[13px] text-red-700">La CURP no es válida. Toca para corregirla.</span></span>
+            <span className="block text-[13px] text-red-700">{textoCorreccion(contadores)} Toca para revisarlos.</span></span>
           <ChevronRight className="text-red-400" size={18} />
         </button>
       )}

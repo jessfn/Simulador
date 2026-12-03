@@ -15,6 +15,7 @@ import { consultaCurpLimiter } from '../middleware/rateLimiters';
 import { CURP_RE, extraerDatosCurp } from '../utils/curp';
 import { esClaveDeEstado, listarLocalidadesDeEstado, listarMunicipiosDelPais } from '../services/localidades';
 import { validarUbicacionDeParcelaExistente } from '../services/ubicacionParcelaFrijol';
+import { aplicarDatosOficiales, diferenciasVigentes, liberarSiYaCoincide } from '../services/diferenciasIdentidadFrijol';
 
 // Módulo de registro de Frijol (técnicos ECA). Todo /api/frijol/* requiere sesión de técnico con el programa frijol_afb.
 // Aquí viven solo las rutas de frijol; maíz no se toca.
@@ -340,7 +341,8 @@ router.get('/mis-registros', async (req: AuthRequest, res: Response): Promise<vo
       `SELECT COUNT(*)::int AS total,
               COUNT(*) FILTER (WHERE estatus_registro = 'enviado' AND verificacion_identidad = 'verificada')::int AS enviados,
               COUNT(*) FILTER (WHERE verificacion_identidad = 'pendiente')::int AS pendientes_verificacion,
-              COUNT(*) FILTER (WHERE estatus_registro = 'requiere_correccion')::int AS requieren_correccion
+              COUNT(*) FILTER (WHERE estatus_registro = 'requiere_correccion')::int AS requieren_correccion,
+              COUNT(*) FILTER (WHERE estatus_registro = 'requiere_correccion' AND verificacion_identidad = 'verificada')::int AS datos_distintos_renapo
          FROM productor_programa WHERE programa = $1 AND usuario_capturista_id = $2`,
       [PROGRAMA_FRIJOL, req.user!.userId]
     );
@@ -370,9 +372,11 @@ router.get('/productores/:producer_id', async (req: AuthRequest, res: Response):
         WHERE u.productor_id = $1 ORDER BY c.anio_ciclo DESC, cc.ciclo_cultivo_id DESC`, [req.params.producer_id]);
     const semillas = await pool.query(
       `SELECT s.* FROM frijol_semillas s JOIN up u ON u.up_id = s.up_id WHERE u.productor_id = $1`, [req.params.producer_id]);
+    const marcadoPorDiferencias = pp.verificacion_identidad === 'verificada' && pp.estatus_registro === 'requiere_correccion';
     res.json({
       ...base,
       verificacion_identidad: pp.verificacion_identidad, estatus_registro: pp.estatus_registro, fecha_alta: pp.fecha_alta,
+      diferencias_identidad: marcadoPorDiferencias ? await diferenciasVigentes(pool, Number(req.params.producer_id)) : [],
       cultivos: cultivos.rows, semillas: semillas.rows,
     });
   } catch (error) { responderError(res, error, 'GET /frijol/productores/:id'); }
@@ -417,6 +421,7 @@ router.patch('/productores/:producer_id', async (req: AuthRequest, res: Response
         fecha_nacimiento: p.fecha_nacimiento, telefono: p.telefono, correo: p.correo,
       },
     });
+    await liberarSiYaCoincide(client, id);
     if (fp) {
       const progs: string[] = Array.isArray(fp.programas_sader) ? fp.programas_sader : [];
       await client.query(
@@ -432,6 +437,26 @@ router.patch('/productores/:producer_id', async (req: AuthRequest, res: Response
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     responderError(res, error, 'PATCH /frijol/productores/:id');
+  } finally { client.release(); }
+});
+
+// =============================================
+// POST /api/frijol/productores/:producer_id/usar-datos-oficiales
+// Registro marcado porque sus datos no coinciden con RENAPO: aplica los datos oficiales sin gastar la edición única y vuelve a "enviado".
+// =============================================
+router.post('/productores/:producer_id/usar-datos-oficiales', async (req: AuthRequest, res: Response): Promise<void> => {
+  const client = await pool.connect();
+  try {
+    const pp = await productorPropio(req, res, req.params.producer_id, client);
+    if (!pp) return;
+    const productorId = Number(req.params.producer_id);
+    await client.query('BEGIN');
+    const aplicados = await aplicarDatosOficiales(client, productorId, pp.curp, req.user!.userId);
+    await client.query('COMMIT');
+    res.json({ ok: true, aplicados, estatus_registro: 'enviado', ...(await datosProductor(productorId)) });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    responderError(res, error, 'POST /frijol/productores/:id/usar-datos-oficiales');
   } finally { client.release(); }
 });
 

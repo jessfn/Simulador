@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Polygon } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Map as LeafletMap } from 'leaflet';
-import { CheckCircle2, Footprints, Loader2, Trash2, Undo2, X } from 'lucide-react';
+import { CheckCircle2, Footprints, Loader2, SatelliteDish, Trash2, Undo2, X } from 'lucide-react';
 import DibujarPoligonoUP from '../../components/productor/DibujarPoligonoUP';
 import type { DibujarPoligonoHandle } from '../../components/productor/DibujarPoligonoUP';
 import NominatimSearch from '../../components/productor/NominatimSearch';
 import ParcelasExistentesLayer from '../../components/productor/ParcelasExistentesLayer';
 import type { ParcelaExistente } from './tipos';
+import { useConexion } from './useConexion';
 
 interface Props {
   vertices: [number, number][];
@@ -22,6 +23,8 @@ interface Props {
 }
 
 const CENTRO_MEXICO: [number, number] = [23.6, -102.5];
+// Rectángulo que contiene a México con un pequeño margen: el mapa no deja desplazarse fuera de él
+const LIMITES_MEXICO: [[number, number], [number, number]] = [[14.0, -118.6], [33.0, -86.4]];
 
 function anillo(g: ParcelaExistente['geom_geojson']): [number, number][] | null {
   if (!g) return null;
@@ -42,6 +45,9 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
   const [pendiente, setPendiente] = useState<{ poligono: [number, number][]; area: number } | null>(poligono ? { poligono, area: 0 } : null);
   const [centro, setCentro] = useState<[number, number]>(CENTRO_MEXICO);
   const [zoom, setZoom] = useState(5);
+  const enLinea = useConexion();
+  const [imagenFallida, setImagenFallida] = useState(false);
+  const sinImagen = !enLinea || imagenFallida;
 
   // Arranque: sobre el trazado/polígono guardado, sobre la primera parcela propia, o sobre la ubicación del teléfono
   useEffect(() => {
@@ -73,8 +79,9 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
   return (
     <div className="fixed inset-0 z-[10000] bg-slate-900 flex flex-col" role="dialog" aria-modal="true" aria-label="Dibujar la parcela">
       <div className="flex-1 relative min-h-0">
-        <MapContainer ref={mapRef} center={centro} zoom={zoom} style={{ height: '100%', width: '100%' }} zoomControl={false}>
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="© Esri" maxZoom={19} />
+        <MapContainer ref={mapRef} center={centro} zoom={zoom} minZoom={4} maxBounds={LIMITES_MEXICO} maxBoundsViscosity={1} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="© Esri" maxZoom={19}
+            eventHandlers={{ tileerror: () => setImagenFallida(true), tileload: () => setImagenFallida(false) }} />
           <ParcelasExistentesLayer excluirUpIds={propiasIds} />
           {propias.map(p => { const a = anillo(p.geom_geojson); return a ? <Polygon key={p.up_id} positions={a} pathOptions={{ color: '#facc15', fillColor: '#facc15', fillOpacity: 0.18, weight: 2 }} interactive={false} /> : null; })}
           <DibujarPoligonoUP
@@ -96,9 +103,18 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
 
         <div className="absolute top-0 inset-x-0 z-[1000] p-3 space-y-2" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}>
           <div className="flex items-center gap-2 max-w-xl mx-auto">
-            <div className="flex-1"><NominatimSearch placeholder="Buscar localidad o dirección…" onSelect={(lat, lng) => mapRef.current?.flyTo([lat, lng], 17)} /></div>
+            {/* La búsqueda necesita internet: sin señal se cambia por el aviso de cómo dibujar sin imagen */}
+            {enLinea
+              ? <div className="flex-1"><NominatimSearch placeholder="Buscar localidad o dirección…" onSelect={(lat, lng) => mapRef.current?.flyTo([lat, lng], 17)} /></div>
+              : <div className="flex-1" />}
             <button type="button" onClick={alCerrar} aria-label="Cerrar el mapa" className="w-12 h-12 rounded-2xl bg-white shadow-lg flex items-center justify-center flex-shrink-0"><X size={20} /></button>
           </div>
+          {sinImagen && (
+            <div role="status" className="max-w-xl mx-auto bg-amber-500 text-amber-950 rounded-2xl px-4 py-3 text-[14px] font-medium shadow-lg flex items-start gap-2.5">
+              <SatelliteDish size={18} className="flex-shrink-0 mt-0.5" />
+              <span>Sin señal la imagen satelital puede no cargar. Camina el borde y usa el GPS en cada esquina; la parcela se guarda igual.</span>
+            </div>
+          )}
           {alerta && <div role="alert" className="max-w-xl mx-auto bg-red-600 text-white rounded-2xl px-4 py-3 text-[14px] font-medium shadow-lg">{alerta}</div>}
         </div>
       </div>
