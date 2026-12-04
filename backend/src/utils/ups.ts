@@ -69,6 +69,15 @@ export async function validarTraslape(
   };
 }
 
+// Misma regla que el alta de parcela del productor: sin distinguir mayúsculas ni espacios en los extremos.
+export async function productorTieneParcelaConNombre(db: any, producerId: number, nombreParcela: string): Promise<boolean> {
+  const parcelaConMismoNombre = await db.query(
+    `SELECT 1 FROM up WHERE productor_id = $1 AND LOWER(TRIM(nombre_up)) = LOWER(TRIM($2)) LIMIT 1`,
+    [producerId, nombreParcela]
+  );
+  return parcelaConMismoNombre.rows.length > 0;
+}
+
 // Crea una UP para un productor dentro de una transacción.
 // Extraído de backend/src/routes/productor.ts (función `crearUP`) para
 // reutilizarse también desde backend/src/routes/tecnico.ts (registro alterno
@@ -76,9 +85,18 @@ export async function validarTraslape(
 // Lanza Error con .code='UP_OVERLAP' si el polígono se intersecta con otra
 // UP del mismo productor, o .code='UP_OVERLAP_CROSS' si se traslapa más de
 // 10% con la UP de otro productor.
-export async function insertarUP(client: any, producerId: number, up: any, opciones: { traslapeEstricto?: boolean } = {}): Promise<number> {
+// Con nombreUnico, lanza .code='UP_NOMBRE_REPETIDO' si el productor ya tiene una parcela con ese nombre.
+export async function insertarUP(client: any, producerId: number, up: any, opciones: { traslapeEstricto?: boolean; nombreUnico?: boolean } = {}): Promise<number> {
   const { lat, lng, poligono, area_calc_ha, area_real_ha, coincide_area } = up;
   const upName = (up.nombre_up && String(up.nombre_up).trim()) || 'Mi Parcela';
+
+  // Sin polígono no hay traslape que frene un segundo envío de la misma parcela
+  if (opciones.nombreUnico && await productorTieneParcelaConNombre(client, producerId, upName)) {
+    const errorNombreRepetido: any = new Error('nombre_repetido');
+    errorNombreRepetido.code = 'UP_NOMBRE_REPETIDO';
+    errorNombreRepetido.nombre_up = upName;
+    throw errorNombreRepetido;
+  }
   let estadoFinal = up.estado_up;
   let municipioFinal = up.municipio_up;
   let stateIdFinal: string | null = null;

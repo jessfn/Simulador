@@ -21,6 +21,7 @@ import {
 } from '../services/encuestaService';
 import { evaluarEstadoRegistro } from '../services/estadoRegistroService';
 import { parcelaDeMaiz } from '../utils/programas';
+import { ordenParcelaPrincipal } from '../utils/parcelaPrincipal';
 import { validarSuperficieCombinada } from '../utils/superficie';
 import { sincronizarCuentaProductor } from '../services/cuentaProductor';
 import { firmarCurpVerificada, esCurpVerificada } from '../services/verificacionCurp';
@@ -792,7 +793,7 @@ router.get('/dashboard', authMiddleware, requiereRegistroCompleto, async (req: A
     const upRes = await pool.query(
       `SELECT nombre_estado, nombre_municipio, ubicacion_confirmada, origen_centroide,
               ST_Y(centroide::geometry) AS lat, ST_X(centroide::geometry) AS lng
-       FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} LIMIT 1`,
+       FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`,
       [producerId]
     );
     const up = upRes.rows[0];
@@ -945,7 +946,7 @@ router.get('/precios', authMiddleware, requiereRegistroCompleto, async (req: Aut
     if (!producerId) { res.status(404).json({ error: 'Productor no encontrado' }); return; }
 
     const upData = await pool.query(
-      `SELECT nombre_estado FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} LIMIT 1`, [producerId]
+      `SELECT nombre_estado FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`, [producerId]
     );
     const estado = upData.rows[0]?.state_name;
 
@@ -1076,7 +1077,7 @@ router.patch('/ubicacion', authMiddleware, async (req: AuthRequest, res: Respons
     const upRes = await pool.query(
       `SELECT up_id FROM up
        WHERE productor_id = $2 AND ($1::bigint IS NULL OR up_id = $1) AND ${parcelaDeMaiz('up')}
-       ORDER BY creado_en ASC
+       ORDER BY ${ordenParcelaPrincipal('up')}
        LIMIT 1`,
       [up_id ?? null, producerId]
     );
@@ -1221,6 +1222,7 @@ router.get('/mi-up', authMiddleware, async (req: AuthRequest, res: Response): Pr
                 ST_AsGeoJSON(geometria)::json AS geom_geojson,
                 NULL AS geom_coordenadas
          FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')}
+         ORDER BY ${ordenParcelaPrincipal('up')}
          LIMIT 1`,
         [producerId]
       );
@@ -1236,7 +1238,7 @@ router.get('/mi-up', authMiddleware, async (req: AuthRequest, res: Response): Pr
           `SELECT up_id, nombre_up, nombre_estado, nombre_municipio,
                   ubicacion_confirmada, origen_centroide,
                   superficie_ha_calculada, superficie_ha_real, coincide_superficie
-           FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} LIMIT 1`,
+           FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`,
           [producerId]
         );
         if (r2.rows.length > 0) {
@@ -1425,7 +1427,7 @@ router.patch('/perfil/ubicacion', authMiddleware, async (req: AuthRequest, res: 
        WHERE up_id = (
          SELECT up_id FROM up
          WHERE productor_id = $3 AND ${parcelaDeMaiz('up')}
-         ORDER BY creado_en DESC
+         ORDER BY ${ordenParcelaPrincipal('up')}
          LIMIT 1
        )
        RETURNING up_id, nombre_estado, nombre_municipio, domicilio_actualizado_en`,
@@ -1480,7 +1482,7 @@ router.get('/mi-ciclo', authMiddleware, async (req: AuthRequest, res: Response):
     if (!producerId) { res.status(404).json({ error: 'Productor no encontrado' }); return; }
 
     // Obtener up_id (la primera parcela que cuenta en maíz: una parcela que solo registró frijol no se usa aquí)
-    const upRes = await pool.query(`SELECT up_id FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} LIMIT 1`, [producerId]);
+    const upRes = await pool.query(`SELECT up_id FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`, [producerId]);
     if (!upRes.rows[0]) { res.json(null); return; }
     const upId = upRes.rows[0].up_id;
 
@@ -1516,7 +1518,7 @@ router.post('/ciclo', authMiddleware, async (req: AuthRequest, res: Response): P
       return;
     }
 
-    const upRes = await pool.query(`SELECT up_id FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} LIMIT 1`, [producerId]);
+    const upRes = await pool.query(`SELECT up_id FROM up WHERE productor_id = $1 AND ${parcelaDeMaiz('up')} ORDER BY ${ordenParcelaPrincipal('up')} LIMIT 1`, [producerId]);
     if (!upRes.rows[0]) { res.status(404).json({ error: 'UP no encontrada' }); return; }
     const upId = upRes.rows[0].up_id;
 

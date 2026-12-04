@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { PoolClient } from 'pg';
-import { insertarUP } from '../utils/ups';
+import { insertarUP, productorTieneParcelaConNombre } from '../utils/ups';
 import { cicloFinal, Regimen } from './cicloSIAP';
 import { huellaDe } from './encuestaService';
 import { PROGRAMA_FRIJOL, PROGRAMA_MAIZ } from '../utils/programas';
@@ -337,6 +337,11 @@ export async function guardarRegistro(client: PoolClient, tecnicoId: number, bod
         [num(pa.numero_up), nombreLocalidad, pa.documento_propiedad, pa.documento_propiedad === 'otro' ? String(pa.documento_propiedad_otro).trim() : null, upId, localidadId]
       );
     } else {
+      // Misma regla que maíz: sin polígono nada más frena una segunda parcela igual
+      const nombreParcelaNueva = String(pa.nombre || '').trim() || 'Mi Parcela';
+      if (await productorTieneParcelaConNombre(client, producerId, nombreParcelaNueva)) {
+        throw new ErrorRegistro(409, 'UP_NOMBRE_REPETIDO', `El productor ya tiene una parcela con el nombre "${nombreParcelaNueva}". Usa un nombre diferente o elige esa parcela.`, 'parcela.nombre');
+      }
       const tienePoligono = Array.isArray(pa.poligono) && pa.poligono.length >= 3;
       if (!tienePoligono) {
         // Registro sin coordenadas (captura sin conexión): ni geometría ni centroide, origen_centroide = NULL

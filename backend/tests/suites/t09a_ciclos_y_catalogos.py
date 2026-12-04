@@ -13,12 +13,12 @@ st, rmz = http('/tecnico/registro-alterno', tm, 'POST', {'curp': curp_m, 'nombre
 UP = str(rmz.get('up_id')); PM = rmz.get('producer_id')
 anio = 2031   # año que ningún dato real usa, para no chocar con ciclos existentes
 st, r = http(f'/ups/{UP}/cycles', tm, 'POST', {'cycle_year': anio, 'cycle_type': 'PV', 'tipo_riego': 'temporal'})
-ciclo_maiz = (r or {}).get('cycle', {}).get('cycle_id') or val(f"select ciclo_id from ciclo where up_id={UP} and cycle_year={anio} and crop='maiz'")
+ciclo_maiz = (r or {}).get('cycle', {}).get('cycle_id') or val(f"select ciclo_id from ciclo where up_id={UP} and anio_ciclo={anio} and cultivo='maiz'")
 ok('preparación: productor de maíz con su ciclo', st in (200, 201) and str(ciclo_maiz).isdigit(), f'{st} ciclo {ciclo_maiz}')
 
 # un ciclo de frijol en esa misma parcela (como lo dejaría un registro de frijol)
 sql(f"insert into ciclo (up_id, anio_ciclo, tipo_ciclo, estado_ciclo, tipo_riego, cultivo) values ({UP}, {anio}, 'OI', 'activo', 'temporal', 'frijol')")
-ciclo_frijol = val(f"select ciclo_id from ciclo where up_id={UP} and crop='frijol' and cycle_year={anio}")
+ciclo_frijol = val(f"select ciclo_id from ciclo where up_id={UP} and cultivo='frijol' and anio_ciclo={anio}")
 sql(f"insert into ciclo_cultivo (ciclo_id, cultivo, variedad_id, superficie_sembrada_ha, fecha_siembra, rendimiento_esperado) values ({ciclo_frijol}, 'frijol', 'PINTO_SALTILLO', 0.5, '{anio}-10-10', 0.9)")
 cc_frijol = val(f"select ciclo_cultivo_id from ciclo_cultivo where ciclo_id={ciclo_frijol}")
 

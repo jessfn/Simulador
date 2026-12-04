@@ -15,9 +15,9 @@ def parcela_con_maiz(ha_maiz, year=2026, tipo='PV', superficie=3.0):
         'state_id': '10', 'municipality_id': '10005', 'sexo': 'H', 'fecha_nac': '1985-03-03', 'estado_up': 'Durango', 'municipio_up': 'Durango', 'nombre_up': 'Parcela combinada'})
     pid = r['producer_id']
     up = int(val(f"select up_id from up where productor_id={pid} order by up_id limit 1"))
-    sql(f"update up set superficie_ha_real={superficie}, area_ha_calc={superficie} where up_id={up}")
+    sql(f"update up set superficie_ha_real={superficie}, superficie_ha_calculada={superficie} where up_id={up}")
     http(f'/ups/{up}/cycles', tm, 'POST', {'cycle_year': year, 'cycle_type': tipo, 'tipo_riego': 'temporal'})
-    cid = int(val(f"select ciclo_id from ciclo where up_id={up} and crop='maiz' and cycle_year={year} and cycle_type='{tipo}'"))
+    cid = int(val(f"select ciclo_id from ciclo where up_id={up} and cultivo='maiz' and anio_ciclo={year} and tipo_ciclo='{tipo}'"))
     st, m = http(f'/cycles/{cid}/crops', tm, 'POST', {'crop': 'maiz', 'variety_id': 'SB-101', 'area_sown_ha': ha_maiz, 'planting_date': f'{year}-07-01', 'yield_expected': 6})
     return curp, up, cid, st
 
@@ -42,7 +42,7 @@ ok('2.0 maíz + 1.5 frijol = 3.5 > 3.0: se rechaza con 409', st == 409 and (r or
 msg = (r or {}).get('error', '')
 ok('el mensaje trae los números (parcela, lo que ya tiene, lo que registra, total)', all(x in msg for x in ['3.0', '2.0', '1.5', '3.5']), msg)
 ok('indica el campo y las cifras para pintarlo en el paso del cultivo', r.get('campo') == 'cultivo.area_sown_ha' and r.get('suma') == 3.5 and r.get('superficie_parcela') == 3.0, str(r))
-ok('no se creó ningún ciclo de frijol en la parcela rechazada', val(f"select count(*) from ciclo where up_id={up2} and crop='frijol'") == '0')
+ok('no se creó ningún ciclo de frijol en la parcela rechazada', val(f"select count(*) from ciclo where up_id={up2} and cultivo='frijol'") == '0')
 
 curp3, up3, cid3, _ = parcela_con_maiz(2.0)
 st, r = frijol_en(curp3, up3, 1.5, tipo_siembra='asociada')
@@ -51,7 +51,7 @@ ok('el mismo caso con siembra asociada (milpa) SÍ se guarda', st == 201, f'{st}
 print('--- correcciones')
 curp4, up4, cid4, _ = parcela_con_maiz(2.0)
 frijol_en(curp4, up4, 1.0)
-cc4 = int(val(f"select cc.ciclo_cultivo_id from ciclo_cultivo cc join ciclo c using(ciclo_id) where c.up_id={up4} and c.crop='frijol'"))
+cc4 = int(val(f"select cc.ciclo_cultivo_id from ciclo_cultivo cc join ciclo c using(ciclo_id) where c.up_id={up4} and c.cultivo='frijol'"))
 st, r = http(f'/frijol/cultivos/{cc4}', t1, 'PATCH', {'cultivo': {'area_sown_ha': 1.0}})
 ok('corregir frijol sin cambiar la superficie no se cuenta dos veces', st == 200, f'{st} {r}')
 st, r = http(f'/frijol/cultivos/{cc4}', t1, 'PATCH', {'cultivo': {'area_sown_ha': 1.5}})
@@ -69,7 +69,7 @@ print('--- alta de maíz sobre una parcela que ya tiene frijol')
 curp5, up5, cid5, _ = parcela_con_maiz(1.0)
 frijol_en(curp5, up5, 1.5)
 http(f'/ups/{up5}/cycles', tm, 'POST', {'cycle_year': 2026, 'cycle_type': 'OI', 'tipo_riego': 'temporal'})
-cid_oi = int(val(f"select ciclo_id from ciclo where up_id={up5} and crop='maiz' and cycle_type='OI'"))
+cid_oi = int(val(f"select ciclo_id from ciclo where up_id={up5} and cultivo='maiz' and tipo_ciclo='OI'"))
 st, r = http(f'/cycles/{cid_oi}/crops', tm, 'POST', {'crop': 'maiz', 'variety_id': 'SB-101', 'area_sown_ha': 3.0, 'planting_date': '2026-11-15', 'yield_expected': 6})
 ok('otro tipo de ciclo (OI) no suma con el PV: se guarda', st == 201, f'{st} {r}')
 

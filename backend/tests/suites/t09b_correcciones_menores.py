@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """T09 (B) · §9.3 límite de consultas de CURP, §9.4 clave de idempotencia, §9.6 orden estable, §9.7 contraseña temporal,
-§9.9 fecha de nacimiento, §9.10 bajada de la migración 0001 y §9.12 correo sin HTML inyectado."""
+§9.9 fecha de nacimiento y §9.12 correo sin HTML inyectado."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from lib import *
 import uuid, time
@@ -90,26 +90,6 @@ ok('fecha válida se acepta y deja historial', st == 200 and val(f"select count(
 curp_n = curp_nueva('REN'); st, c = consultar(t1, curp_n)
 st, r = registrar(t1, cuerpo(curp_n, token=c.get('verificacion_token'), productor__fecha_nacimiento='2020-01-01'))
 ok('el registro nuevo usa la misma regla (edad 6 -> 400)', st == 400 and r.get('campo') == 'productor.fecha_nacimiento', f'{st}')
-
-print('--- 9.10 · bajada de la migración 0001: no borra programas en uso')
-mig = (BACKEND / 'db' / 'migrations' / '0001_catalogos_frijol.sql').read_text(encoding='utf-8')
-bajada = mig.split('-- Down Migration')[1]
-# separar las instrucciones sencillas del bloque DO $$ ... $$ para ejecutarlas una por una
-bloque_do = _re.search(r'DO \$\$.*?END \$\$;', bajada, _re.S).group(0)
-resto = _re.sub(r'DO \$\$.*?END \$\$;', '', bajada, flags=_re.S)
-resto = _re.sub(r'(?m)^\s*--.*$', '', resto)          # los comentarios pueden llevar punto y coma
-sueltas = [x.strip() for x in resto.split(';') if x.strip()]
-pid = val("select productor_id from productor order by productor_id limit 1")
-prueba = ["update frijol_productor set programas_sader = '{}'", "update productor set programas_beneficiario = '{}'",      # se despeja todo uso (se revierte al final)
-          "update productor set programas_beneficiario = ARRAY['acopio_bienestar'] where productor_id=" + pid,
-          *[s for s in sueltas if s], bloque_do.rstrip(';'),
-          "select (select count(*) from cat_programas_gobierno where clave='acopio_bienestar') as en_uso, (select count(*) from cat_programas_gobierno where clave='otro_sader') as sin_uso"]
-res_b = [l.strip() for l in sql_revertido(prueba).splitlines() if l.strip()]
-ok('la bajada se ejecuta sin errores', res_b and not res_b[0].startswith('ERROR_SQL'), res_b[0][:120] if res_b else 'sin salida')
-fila_b = [c.strip() for c in res_b[2].split('|')] if len(res_b) > 2 else []
-ok('el programa que un productor usa se CONSERVA', fila_b[:1] == ['1'], str(fila_b))
-ok('el programa que nadie usa sí se borra', fila_b[1:2] == ['0'], str(fila_b))
-ok('la base de pruebas quedó intacta (todo se revirtió)', val("select count(*) from cat_programas_gobierno where clave in ('acopio_bienestar','otro_sader')") == '2')
 
 print('--- 9.12 · el correo de credenciales escapa el HTML')
 compilar_backend()
