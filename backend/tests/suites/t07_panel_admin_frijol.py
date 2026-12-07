@@ -31,7 +31,9 @@ s, p = http('/admin/frijol/productores/%d' % fila['producer_id'], adm)
 ok('ficha del productor con parcelas, cultivos e historial', s == 200 and p['parcelas'] and p['cultivos'] and 'cambios' in p, p.get('curp', ''))
 s, p404 = http('/admin/frijol/productores/999999999', adm); ok('ficha inexistente -> 404', s == 404)
 s, pbad = http('/admin/frijol/productores/abc', adm); ok('id invalido -> 400', s == 400)
-s, pmz = http('/admin/frijol/productores/1', adm); ok('productor de solo maiz no aparece en el panel de frijol', s == 404)
+# Se busca un productor que solo esté en maíz: el id fijo depende de la base
+solo_maiz = val("select productor_id from productor_programa pp where programa='simac_maiz' and not exists (select 1 from productor_programa f where f.productor_id=pp.productor_id and f.programa='frijol_afb') order by productor_id limit 1")
+s, pmz = http(f'/admin/frijol/productores/{solo_maiz}', adm); ok('productor de solo maiz no aparece en el panel de frijol', solo_maiz and s == 404, f'productor {solo_maiz} {s}')
 
 antes = val('select count(*) from frijol_exportaciones')
 s, x = http('/admin/frijol/exportar', adm, raw=True)

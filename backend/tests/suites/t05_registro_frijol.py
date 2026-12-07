@@ -165,6 +165,8 @@ ok('con los servicios aun caidos siguen pendientes y suma intentos', val(f"selec
 identidad_caida(False)
 out = correr_job_verificacion()
 ok('al volver el servicio la tarea la pasa a verificada', val(f"select verificacion_identidad from productor_programa where productor_id={rc['producer_id']} and programa='frijol_afb'") == 'verificada', out.strip())
+# Se capturó "Frijolero De Prueba" y el simulador responde "PERSONA SIMULADA": con datos distintos el registro queda marcado (salida en t13)
+ok('con datos distintos a los oficiales queda marcado para corrección', val(f"select estatus_registro from productor_programa where productor_id={rc['producer_id']} and programa='frijol_afb'") == 'requiere_correccion')
 ok('CURP inexistente en reverificacion -> no_valida + requiere_correccion', val(f"select verificacion_identidad||'|'||estatus_registro from productor_programa where productor_id={rd['producer_id']} and programa='frijol_afb'") == 'no_valida|requiere_correccion')
 st, lst = http('/frijol/mis-registros?estatus=requiere_correccion', t1)
 ok('el tecnico ve el registro que requiere correccion', any(x['producer_id'] == rd['producer_id'] for x in lst['registros']) and lst['contadores']['requieren_correccion'] >= 1)

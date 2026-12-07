@@ -65,7 +65,7 @@ st, lst = http('/admin/tecnicos?programa=frijol_afb', adm)
 ids = [t['id'] for t in lst['tecnicos']]
 ok('filtro por programa frijol trae a los de frijol', tid in ids and all('frijol_afb' in t['programas'] for t in lst['tecnicos']), f'{len(ids)} tecnicos')
 st, lst = http('/admin/tecnicos?programa=simac_maiz', adm)
-ok('tecnicos existentes aparecen con programa simac_maiz', len(lst['tecnicos']) > 100 and tid not in [t['id'] for t in lst['tecnicos']], f'{len(lst["tecnicos"])} tecnicos')
+ok('tecnicos existentes aparecen con programa simac_maiz', len(lst['tecnicos']) > 0 and all('simac_maiz' in t['programas'] for t in lst['tecnicos']) and tid not in [t['id'] for t in lst['tecnicos']], f'{len(lst["tecnicos"])} tecnicos')
 st, lst = http('/admin/tecnicos?state_id=32', adm)
 ok('filtro por estado (zona)', tid in [t['id'] for t in lst['tecnicos']])
 st, lst = http('/admin/tecnicos?q=' + curp, adm)

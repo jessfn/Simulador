@@ -432,7 +432,7 @@ router.post('/registro-alterno', authMiddleware, requiereCapturista, requierePro
       );
     }
 
-    const upId = await insertarUP(client, producerId, req.body);
+    const upId = await insertarUP(client, producerId, req.body, { nombreUnico: true });
 
     // Encuesta de insumos: a diferencia del alta que hace el propio
     // productor, aquí NO es obligatoria en la misma llamada — el técnico
@@ -478,6 +478,14 @@ router.post('/registro-alterno', authMiddleware, requiereCapturista, requierePro
       res.status(409).json({
         error: 'El polígono se superpone significativamente con la parcela de otro productor.',
         codigo: 'UP_OVERLAP_CROSS',
+      });
+      return;
+    }
+    if (e.code === 'UP_NOMBRE_REPETIDO') {
+      res.status(409).json({
+        error: `El productor ya tiene una parcela con el nombre "${e.nombre_up}". Usa un nombre diferente.`,
+        codigo: 'UP_NOMBRE_REPETIDO',
+        campo: 'nombre_up',
       });
       return;
     }
@@ -638,7 +646,7 @@ router.post('/productor/:producer_id/ups', authMiddleware, requiereCapturista, r
     }
 
     await client.query('BEGIN');
-    const upId = await insertarUP(client, Number(producer_id), req.body);
+    const upId = await insertarUP(client, Number(producer_id), req.body, { nombreUnico: true });
     await client.query('COMMIT');
     res.status(201).json({ up_id: upId, message: 'UP agregada' });
   } catch (e: any) {
@@ -654,6 +662,14 @@ router.post('/productor/:producer_id/ups', authMiddleware, requiereCapturista, r
       res.status(409).json({
         error: 'El polígono se superpone significativamente con la parcela de otro productor.',
         codigo: 'UP_OVERLAP_CROSS',
+      });
+      return;
+    }
+    if (e.code === 'UP_NOMBRE_REPETIDO') {
+      res.status(409).json({
+        error: `El productor ya tiene una parcela con el nombre "${e.nombre_up}". Usa un nombre diferente.`,
+        codigo: 'UP_NOMBRE_REPETIDO',
+        campo: 'nombre_up',
       });
       return;
     }
