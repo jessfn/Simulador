@@ -1,4 +1,5 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import type { AuthRequest } from './auth';
 
 /** Rate limit estricto para endpoints de autenticación (login, registro, PIN). */
 export const authLimiter = rateLimit({
@@ -35,4 +36,20 @@ export const consultaCurpLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req: any) => (req.user?.userId ? `tecnico:${req.user.userId}` : ipKeyGenerator(req.ip || '')),
   message: { error: 'Hiciste muchas consultas en poco tiempo. Espera unos minutos.', codigo: 'DEMASIADAS_CONSULTAS' },
+});
+
+/**
+ * Mapas sin conexión de Frijol: límite de peticiones de descarga POR TÉCNICO. Un municipio de referencia vectorial son
+ * unas pocas peticiones (manifiesto, índice y uno o dos rangos de datos), así que 600 cada 15 minutos no se alcanza en uso
+ * normal y frena descargas masivas. Ajustable con MAPAS_LIMITE_MAX y MAPAS_LIMITE_VENTANA_MIN.
+ */
+const MAPAS_LIMITE_MAX = Number(process.env.MAPAS_LIMITE_MAX) > 0 ? Number(process.env.MAPAS_LIMITE_MAX) : 600;
+const MAPAS_LIMITE_VENTANA_MIN = Number(process.env.MAPAS_LIMITE_VENTANA_MIN) > 0 ? Number(process.env.MAPAS_LIMITE_VENTANA_MIN) : 15;
+export const mapasLimiter = rateLimit({
+  windowMs: MAPAS_LIMITE_VENTANA_MIN * 60 * 1000,
+  max: MAPAS_LIMITE_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req: AuthRequest) => (req.user?.userId ? `mapas:${req.user.userId}` : ipKeyGenerator(req.ip || '')),
+  message: { error: 'Hiciste muchas descargas de mapas en poco tiempo. Espera unos minutos.', codigo: 'DEMASIADAS_DESCARGAS' },
 });

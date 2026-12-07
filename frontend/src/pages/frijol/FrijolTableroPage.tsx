@@ -10,6 +10,7 @@ import AvisoSinConexion from './AvisoSinConexion';
 import { ResumenSolicitudes } from '../../components/solicitudes/SolicitudesCambio';
 import { NOMBRES_PASOS } from './tipos';
 import type { Borrador } from './tipos';
+import { useConciliacionMapas } from './mapas/useConciliacionMapas';
 
 interface Contadores { total: number; enviados: number; pendientes_verificacion: number; requieren_correccion: number; datos_distintos_renapo?: number }
 
@@ -30,6 +31,8 @@ export default function FrijolTableroPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const enLinea = useConexion();
+  const revisionMapas = useConciliacionMapas(user?.userId, enLinea)?.revision;
+  const revocadosMapas = revisionMapas?.revocados ?? 0;
   const nombre = user?.nombre_completo || user?.nombres || 'Técnico';
   const [contadores, setContadores] = useState<Contadores | null>(null);
   const [borradores, setBorradores] = useState<Borrador[]>([]);
@@ -47,6 +50,9 @@ export default function FrijolTableroPage() {
   return (
     <div className="px-4 py-5 md:px-6 md:py-6 lg:px-8 lg:py-8 space-y-4 lg:space-y-6">
       {!enLinea && <div className="rounded-2xl bg-amber-400 text-amber-950 text-[13.5px] font-semibold px-4 py-2.5 flex items-center gap-2" role="status"><WifiOff size={16} /> Sin conexión. Lo que captures se guarda en tu teléfono.</div>}
+      {revocadosMapas > 0 && <p className="rounded-2xl bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="status">
+        {revocadosMapas === 1 ? '1 mapa dejó de estar asignado a ti.' : `${revocadosMapas} mapas dejaron de estar asignados a ti.`}
+      </p>}
 
       <section className="rounded-3xl bg-gradient-to-br from-[#0f3821] to-[#1A5C38] text-white p-5 md:p-6 lg:p-8 shadow-lg md:flex md:items-center md:justify-between md:gap-8">
         <div className="flex items-center gap-3 md:gap-4 min-w-0">
@@ -62,7 +68,7 @@ export default function FrijolTableroPage() {
         </button>
       </section>
 
-      <AvisoSinConexion enLinea={enLinea} />
+      <AvisoSinConexion enLinea={enLinea} usuario={user?.userId} revisionMapas={revisionMapas} />
 
       <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
       {/* Pendientes: lo que necesita acción del técnico */}

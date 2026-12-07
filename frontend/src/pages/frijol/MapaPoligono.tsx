@@ -9,6 +9,9 @@ import NominatimSearch from '../../components/productor/NominatimSearch';
 import ParcelasExistentesLayer from '../../components/productor/ParcelasExistentesLayer';
 import type { ParcelaExistente } from './tipos';
 import { useConexion } from './useConexion';
+import CapaReferenciaOffline from './mapas/CapaReferenciaOffline';
+import type { CoberturaReferencia } from './mapas/CapaReferenciaOffline';
+import './mapas/referenciaOffline.css';
 
 interface Props {
   vertices: [number, number][];
@@ -25,6 +28,13 @@ interface Props {
 const CENTRO_MEXICO: [number, number] = [23.6, -102.5];
 // Rectángulo que contiene a México con un pequeño margen: el mapa no deja desplazarse fuera de él
 const LIMITES_MEXICO: [[number, number], [number, number]] = [[14.0, -118.6], [33.0, -86.4]];
+const AVISOS_REFERENCIA: Partial<Record<CoberturaReferencia, string>> = {
+  acercar: 'Acerca el mapa para ver la cartografía descargada.',
+  nula: 'Sin mapa descargado en esta zona.',
+  parcial: 'Cobertura parcial: solo se muestra la zona descargada.',
+  incompleta: 'Descarga incompleta. Reanúdala cuando tengas conexión.',
+  error: 'No se pudo leer la cartografía guardada en el dispositivo.',
+};
 
 function anillo(g: ParcelaExistente['geom_geojson']): [number, number][] | null {
   if (!g) return null;
@@ -48,6 +58,9 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
   const enLinea = useConexion();
   const [imagenFallida, setImagenFallida] = useState(false);
   const sinImagen = !enLinea || imagenFallida;
+  const [mostrarReferencia, setMostrarReferencia] = useState<boolean | null>(null);
+  const [cobertura, setCobertura] = useState<CoberturaReferencia>('nula');
+  const referenciaVisible = mostrarReferencia ?? !enLinea;
 
   // Arranque: sobre el trazado/polígono guardado, sobre la primera parcela propia, o sobre la ubicación del teléfono
   useEffect(() => {
@@ -78,10 +91,11 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
 
   return (
     <div className="fixed inset-0 z-[10000] bg-slate-900 flex flex-col" role="dialog" aria-modal="true" aria-label="Dibujar la parcela">
-      <div className="flex-1 relative min-h-0">
-        <MapContainer ref={mapRef} center={centro} zoom={zoom} minZoom={4} maxBounds={LIMITES_MEXICO} maxBoundsViscosity={1} style={{ height: '100%', width: '100%' }} zoomControl={false}>
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="© Esri" maxZoom={19}
-            eventHandlers={{ tileerror: () => setImagenFallida(true), tileload: () => setImagenFallida(false) }} />
+      <div className={`flex-1 relative min-h-0${enLinea ? '' : ' mapa-frijol-sin-conexion'}`}>
+        <MapContainer ref={mapRef} center={centro} zoom={zoom} minZoom={4} maxZoom={19} maxBounds={LIMITES_MEXICO} maxBoundsViscosity={1} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+          {enLinea && <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="© Esri" maxZoom={19}
+            eventHandlers={{ tileerror: () => setImagenFallida(true), tileload: () => setImagenFallida(false) }} />}
+          <CapaReferenciaOffline enLinea={enLinea} visible={referenciaVisible} alCambiar={setCobertura} />
           <ParcelasExistentesLayer excluirUpIds={propiasIds} />
           {propias.map(p => { const a = anillo(p.geom_geojson); return a ? <Polygon key={p.up_id} positions={a} pathOptions={{ color: '#facc15', fillColor: '#facc15', fillOpacity: 0.18, weight: 2 }} interactive={false} /> : null; })}
           <DibujarPoligonoUP
@@ -115,6 +129,14 @@ export default function MapaPoligono({ vertices, poligono, propias, alCambiarVer
               <span>Sin señal la imagen satelital puede no cargar. Camina el borde y usa el GPS en cada esquina; la parcela se guarda igual.</span>
             </div>
           )}
+          <div className="max-w-xl mx-auto flex flex-wrap gap-2 items-center">
+            <button type="button" aria-pressed={referenciaVisible} onClick={() => setMostrarReferencia(!referenciaVisible)}
+              className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow">
+              {referenciaVisible ? 'Ocultar referencia INEGI' : 'Mostrar referencia INEGI'}
+            </button>
+            {!enLinea && referenciaVisible && AVISOS_REFERENCIA[cobertura] &&
+              <p role="status" className="rounded-lg bg-white px-3 py-2 text-xs text-slate-800 shadow">{AVISOS_REFERENCIA[cobertura]}</p>}
+          </div>
           {alerta && <div role="alert" className="max-w-xl mx-auto bg-red-600 text-white rounded-2xl px-4 py-3 text-[14px] font-medium shadow-lg">{alerta}</div>}
         </div>
       </div>

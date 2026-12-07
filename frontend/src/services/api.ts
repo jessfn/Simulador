@@ -1,3 +1,5 @@
+import type { Manifiesto } from '../pages/frijol/mapas/tipos';
+
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function getToken(): string | null {
@@ -323,6 +325,14 @@ export const api = {
       const res = await apiFetch(`/frijol/registros/${cycleCropId}/acuse`);
       if (!res.ok) throw new Error('No se pudo descargar el acuse');
       return res.blob();
+    },
+    // Mapas sin conexión (Etapa 1). Respuestas crudas: el cliente verifica huellas sobre los bytes recibidos.
+    mapas: {
+      manifiesto: (signal?: AbortSignal) => request<Manifiesto>('/frijol/mapas/manifiesto', { signal }),
+      indice: (paqueteId: string, signal?: AbortSignal) => apiFetch(`/frijol/mapas/paquetes/${encodeURIComponent(paqueteId)}/indice`, { signal }),
+      datos: (paqueteId: string, desde: number, hasta: number, signal?: AbortSignal) =>
+        apiFetch(`/frijol/mapas/paquetes/${encodeURIComponent(paqueteId)}/datos`, { headers: { Range: `bytes=${desde}-${hasta}` }, signal }),
+      limites: (estadoId: string, signal?: AbortSignal) => apiFetch(`/frijol/mapas/limites/${encodeURIComponent(estadoId)}`, { signal }),
     },
   },
   // T10 · Solicitudes de cambio de datos personales (técnicos de maíz y frijol)
