@@ -16,7 +16,7 @@ const POSE0 = {
   nSh: .08, nEl: .18, fSh: -.05, fEl: .15, // brazo cercano / lejano
   fxN: 8, fxF: -12, // separación de pies en reposo
   brow: 0, sad: 0, smile: .15, eyeW: 0, lookX: .3, lookY: 0, mouth: -1, glow: 0, open: 0, // open: mano abierta
-  phone: 0, lift: 0,
+  phone: 0, lift: 0, lie: 0, shut: 0,
   reach: 0, // 0..1 peso del IK de alcance (objetivo en reachX/reachY, mundo)
   hurt: 0,
 };
@@ -32,6 +32,9 @@ const POSES = {
   scared: { lean: -.18, head: -.1, brow: 1, sad: .7, eyeW: 1, nSh: .9, nEl: 1.5, fSh: .7, fEl: 1.7, smile: -.6, mouth: .35, lookX: .8, lookY: -.1, armLock: 1, drop: 10, fxN: 20, fxF: -26 },
   power: { lean: .02, head: -.04, brow: .5, eyeW: .6, nSh: 1.45, nEl: .15, fSh: .15, fEl: .35, smile: -.3, lookX: .9, lookY: -.05, glow: 1, open: 1, armLock: 1, fxN: 14, fxF: -18, drop: 4 },
   shield: { lean: .14, head: .02, brow: -.9, eyeW: .3, nSh: 1.4, nEl: .12, fSh: 1.2, fEl: .2, smile: -.8, mouth: .75, lookX: 1, glow: 1, open: 1, armLock: 1, fxN: 34, fxF: -30, drop: 14 },
+  dizzy: { lean: -.08, head: .28, brow: .6, sad: .9, eyeW: -.3, shut: .45, nSh: 1.6, nEl: 2.3, fSh: .5, fEl: .7, smile: -.7, lookY: .4, armLock: 1, drop: 9, fxN: 18, fxF: -22, glow: .2 },
+  faint: { lie: 1, shut: 1, armLock: 1, lean: 0, head: -.05, nSh: .3, nEl: .15, fSh: -.35, fEl: .2, smile: -.1, drop: 0, fxN: 6, fxF: -6, glow: .1 },
+  wake: { lie: .42, shut: 0, glow: 1, armLock: 1, lean: .1, head: .05, brow: .5, eyeW: .8, nSh: 1.0, nEl: .5, fSh: .4, fEl: .6, smile: -.4, lookX: .9, drop: 14, fxN: 30, fxF: -26 },
   shock: { lean: -.1, head: -.06, brow: 1, eyeW: 1, nSh: .5, nEl: .9, fSh: .35, fEl: .8, smile: -.4, mouth: .5, lookX: .9, lookY: -.05, glow: .5, armLock: 1, drop: 6, fxN: 14, fxF: -20 },
 };
 function poseAt(keys, t) { // keys: [[t, 'nombre'|{...}, ease?, {overrides}?], ...]
@@ -284,14 +287,16 @@ function drawHensel(ctx, S) {
   const mk = tt => solveHensel({ pose: S.poseFn(tt), dist: S.distFn(tt), walk: S.walkFn(tt), reachX: reachL[0], reachY: reachL[1] }, tt);
   const sk = mk(t), skPrev = mk(t - .09), p = S.poseFn(t);
   const F = { // parpadeo + habla
-    blink: (() => { const c = (t * 0.36 + (S.seed || 0)) % 1, b = (S.blinkSeed || 0); const k = (t + (S.seed || 0)) % 3.1; return k < .14 ? Math.sin(k / .14 * Math.PI) : 0; })(),
+    blink: Math.max(p.shut || 0, (() => { const c = (t * 0.36 + (S.seed || 0)) % 1, b = (S.blinkSeed || 0); const k = (t + (S.seed || 0)) % 3.1; return k < .14 ? Math.sin(k / .14 * Math.PI) : 0; })()),
     mouthOpen: p.mouth >= 0 ? p.mouth : (S.voice || 0) * .85,
     sway: [clamp((skPrev.head[0] - sk.head[0]) * 1.1, -14, 14), clamp((skPrev.head[1] - sk.head[1]) * .9 + Math.sin(t * 2.2) * .8, -10, 10)],
   };
   const cv = _charCv, c = cv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 640);
   const OX = 320, OY = 540;
-  c.translate(OX, OY); c.scale(1, 1);
+  c.translate(OX, OY);
+  const lie = p.lie || 0, LIE_ANG = -lie * 1.52, LIE_DY = lie * 118;
+  if (lie > 0) { c.translate(0, LIE_DY); c.translate(0, -DIM.hipH); c.rotate(LIE_ANG); c.translate(0, DIM.hipH); }
   const L = sk.legs;
   // orden: pierna lejana, brazo lejano, torso, pierna cercana, cabeza, brazo cercano
   const leg = (l, far) => {
@@ -322,5 +327,5 @@ function drawHensel(ctx, S) {
   if (S.glowAura > 0) { glow(ctx, 0, -170, 220, S.auraCol || [255, 90, 30], S.glowAura * .6); }
   ctx.drawImage(cv, -OX, -OY);
   ctx.restore();
-  return { sk, dir, sc, world: pt => [S.x + pt[0] * dir * sc, S.y + pt[1] * sc] };
+  return { sk, dir, sc, world: pt => { let [px, py] = pt; if (lie > 0) { const hy = -DIM.hipH, dx = px, dy = py - hy, co = Math.cos(LIE_ANG), si = Math.sin(LIE_ANG); px = dx * co - dy * si; py = dx * si + dy * co + hy + LIE_DY; } return [S.x + px * dir * sc, S.y + py * sc]; } };
 }

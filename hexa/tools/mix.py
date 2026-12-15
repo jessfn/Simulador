@@ -18,7 +18,9 @@ def put(buf, x, t, g=1.0, fi=0.0, fo=None, length=None):
     s = int(t*SR); e = min(N, s+n)
     if s < N: buf[s:e] += x[:e-s]
 voice = np.zeros((N,2),np.float32); sfx = np.zeros((N,2),np.float32); mus = np.zeros((N,2),np.float32)
-for vid, t in tl['voice'].items(): put(voice, load(f'{A}/{vid}.wav'), t, 1.0)
+def norm(x, tgt=.13):
+    v = x[np.abs(x).max(1) > .02]; r = np.sqrt((v**2).mean()) if len(v) else 1; return x * min(tgt / max(r, 1e-6), 3.0)
+for vid, t in tl['voice'].items(): put(voice, norm(load(f'{A}/{vid}.wav')), t, 1.0)
 for c in tl['sfx']:
     x = load(f'{A}/{c["id"]}.mp3'); put(sfx, x, c['t'], c['g'], fi=.02, length=c.get('len'), fo=None)
     if c.get('len'): 
@@ -26,9 +28,9 @@ for c in tl['sfx']:
 for c in tl['music']: put(mus, load(f'{A}/{c["id"]}.mp3'), c['t'], c['g'], fi=c.get('fadeIn',0), fo=c.get('fadeOut'))
 # ducking: envolvente de voz suavizada
 env = np.abs(voice).max(1); w = int(.05*SR); env = np.convolve(env, np.ones(w)/w, 'same'); on = (env > .02).astype(np.float32)
-k = int(.35*SR); on = np.convolve(on, np.hanning(k)/np.hanning(k).sum(), 'same'); duck = 1 - .6*np.clip(on*1.5, 0, 1)
+k = int(.35*SR); on = np.convolve(on, np.hanning(k)/np.hanning(k).sum(), 'same'); duck = 1 - .78*np.clip(on*1.5, 0, 1)
 mus *= duck[:,None]; sfx *= (1 - .25*np.clip(on*1.5,0,1))[:,None]
-mix = voice*1.25 + sfx*0.9 + mus*0.85
+mix = voice*1.35 + sfx*0.9 + mus*0.85
 mix = np.tanh(mix*1.1)/np.tanh(1.1)  # limitador suave
 mix = mix / max(1e-6, np.abs(mix).max()) * .92
 fade = np.ones(N); fade[-int(.6*SR):] = np.linspace(1,0,int(.6*SR)); mix *= fade[:,None]

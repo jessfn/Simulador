@@ -7,8 +7,7 @@ POSES.phoneWorry = Object.assign({}, POSES.phone, { brow: .9, sad: .9, eyeW: .5,
 
 const PK = [
   [10.4, 'walk'], [14.2, 'walk'], [15.0, 'idle'], [15.4, 'idle'], [16.0, 'phone', 'out'], [18.2, 'phone'], [19.0, 'phoneWorry'], [21.8, 'phoneWorry'], [22.4, 'phone'], [24.6, 'phoneDown'], [25.4, 'walk'],
-  [27.4, 'walk'], [29.0, 'walkLook'], [31.0, 'walkLook'], [31.6, 'curious'], [33.4, 'curious'], [34.0, 'walkLook'], [34.9, 'reach'], [36.3, 'reach'], [36.4, 'hurt', 'out'], [37.2, 'hurt'], [37.9, 'shock'], [39.1, 'shock'],
-  [39.6, 'power'], [42.6, 'power'], [43.2, 'scared'], [54.8, 'scared'], [55.8, 'shield', 'out'], [58.6, 'shield'],
+  [27.4, 'walk'], [29.0, 'walkLook'], [31.0, 'walkLook'], [31.6, 'curious'], [33.4, 'curious'], [34.0, 'walkLook'], [34.9, 'reach'], [36.3, 'reach'], [36.4, 'hurt', 'out'], [37.2, 'hurt'], [37.9, 'shock'], [38.9, 'dizzy'], [41.0, 'dizzy'], [41.95, 'faint', 'in'], [46.5, 'faint'], [47.4, 'wake', 'out'], [48.7, 'power'], [54.8, 'power'], [55.8, 'shield', 'out'], [58.6, 'shield'],
 ];
 function makePath(keys, anchorT, anchorX) {
   const dt = 1 / 96, N = Math.ceil(100 / dt), cum = new Float32Array(N + 1);
@@ -21,7 +20,7 @@ const ST = makePath([[10.4, 0], [10.9, 222], [14.0, 222], [14.9, 0], [25.0, 0], 
 const AL = makePath([[27.4, 0], [27.7, 180], [30.8, 150], [31.4, 0], [33.6, 0], [34.0, 160], [35.2, 90], [35.5, 0]], 35.5, 850);
 const inStreet = t => t < 27.5;
 const heroPath = t => (inStreet(t) ? ST : AL);
-const knock = t => K([[36.35, 0], [36.9, -150, 'out']], t) + K([[43.2, 0], [48.5, -60]], t);
+const knock = t => K([[36.35, 0], [36.9, -110, 'out']], t);
 const heroX = t => heroPath(t).x(t) + (inStreet(t) ? 0 : knock(t));
 const heroLift = t => K([[36.35, 0], [36.6, 70, 'out'], [37.0, 0, 'in']], t);
 
@@ -46,7 +45,7 @@ function drawHero(t, o = {}) {
   if (inStreet(t)) lights.push({ x: x + 60, y: GROUND - 380, col: [255, 200, 130], r: 420, a: .12 }, { x: x - 160, y: GROUND - 200, col: [120, 150, 255], r: 420, a: .08 });
   const pa = poseAt(PK, t);
   return drawHensel(cx, {
-    x, y: GROUND, dir: 1, scale: 1, t, poseFn: tt => poseAt(PK, tt), distFn: tt => heroPath(tt).d(tt), walkFn: tt => clamp(heroPath(tt).v(tt) / 150), reachWorld: [985, 345],
+    x, y: GROUND, dir: 1, scale: 1, t, poseFn: tt => { const q = poseAt(PK, tt); if (tt > 38.9 && tt < 41.9) { q.lean += .12 * Math.sin(tt * 5) * sm(38.9, 39.6, tt); q.head += .1 * Math.sin(tt * 4.3); } return q; }, distFn: tt => heroPath(tt).d(tt), walkFn: tt => clamp(heroPath(tt).v(tt) / 150), reachWorld: [985, 345],
     lights, amb: inStreet(t) ? [20, 30, 90, .13] : [40, 30, 90, .1], voice: amp('h', t), lift: heroLift(t), glowAura: pa.glow * .5,
   });
 }
@@ -79,14 +78,14 @@ function coldOpen(t) {
 }
 function logoScene(t) {
   cx.fillStyle = '#050208'; cx.fillRect(0, 0, SW, SH);
-  const u = t - 6.0, bg = cx.createRadialGradient(SW / 2, 560, 20, SW / 2, 560, 760); bg.addColorStop(0, '#3a0a10'); bg.addColorStop(.5, '#14040a'); bg.addColorStop(1, '#030106'); cx.fillStyle = bg; cx.fillRect(0, 0, SW, SH);
+  const u = t - 6.0, bg = cx.createRadialGradient(SW / 2, 560, 20, SW / 2, 560, 760); bg.addColorStop(0, '#1d0609'); bg.addColorStop(.5, '#0b0307'); bg.addColorStop(1, '#030106'); cx.fillStyle = bg; cx.fillRect(0, 0, SW, SH);
   // rayos volumétricos
-  cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(SW / 2, 560); for (let i = 0; i < 14; i++) { cx.save(); cx.rotate(i / 14 * TAU + t * .08); const g = cx.createLinearGradient(0, 0, 700, 0); g.addColorStop(0, 'rgba(255,90,40,.16)'); g.addColorStop(1, 'rgba(255,90,40,0)'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(700, -34); cx.lineTo(700, 34); cx.fill(); cx.restore(); } cx.restore();
-  hexSigil(cx, SW / 2, 560, 380, t * .15, RED, .22, t); hexSigil(cx, SW / 2, 560, 300, -t * .2, ORANGE, .16, t);
+  cx.save(); cx.globalCompositeOperation = 'lighter'; cx.translate(SW / 2, 560); for (let i = 0; i < 14; i++) { cx.save(); cx.rotate(i / 14 * TAU + t * .08); const g = cx.createLinearGradient(0, 0, 700, 0); g.addColorStop(0, 'rgba(255,90,40,.07)'); g.addColorStop(1, 'rgba(255,90,40,0)'); cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(700, -34); cx.lineTo(700, 34); cx.fill(); cx.restore(); } cx.restore();
+  hexSigil(cx, SW / 2, 560, 380, t * .15, RED, .12, t); hexSigil(cx, SW / 2, 560, 300, -t * .2, ORANGE, .08, t);
   const sc = u < 0 ? 0 : 1.5 - .5 * EASE.back(clamp(u / .7)) + .02 * Math.sin(t * 1.5), al = clamp(u * 6), lw = 700, lh = lw * 756 / 1344;
   const shake = u > 0 && u < .5 ? (1 - u / .5) * 12 : 0;
   cx.save(); cx.translate(SW / 2 + (Math.random() - .5) * 0 + Math.sin(t * 90) * shake, 560 + Math.cos(t * 70) * shake); cx.scale(sc, sc); cx.globalAlpha = al;
-  glow(cx, 0, 0, 480, RED, .5);
+  glow(cx, 0, 0, 420, [255, 90, 50], .12);
   cx.drawImage(LOGO, -lw / 2, -lh / 2, lw, lh);
   // destello de brillo sobre las letras
   const T = logoScene.tmp || (logoScene.tmp = document.createElement('canvas')); T.width = 700; T.height = 394; const tx = T.getContext('2d'); tx.clearRect(0, 0, 700, 394); tx.drawImage(LOGO, 0, 0, 700, 394);
@@ -116,9 +115,9 @@ function streetScene(t) {
 function alleyScene(t) {
   const hx = heroX(t);
   const camKeys = {
-    x: [[27.5, 330], [35.0, 760], [35.6, 930], [36.3, 950], [36.5, 850], [37.5, 780], [39.1, 760], [39.7, 800], [42.3, 800], [42.9, 900], [43.8, 960], [48.6, 1030], [49.0, 700], [51.6, 690], [52.2, 1040], [55.0, 1050], [55.4, 900], [57.4, 880], [58.5, 900]],
-    y: [[27.5, 440], [35.0, 430], [35.6, 350], [36.5, 400], [39.1, 430], [39.7, 385], [42.3, 385], [42.9, 420], [43.8, 380], [48.6, 360], [49.0, 380], [51.6, 380], [52.2, 360], [55.0, 360], [55.4, 430], [58.5, 430]],
-    z: [[27.5, 1.0], [35.0, 1.2], [35.6, 1.9], [36.3, 2.0], [36.5, 1.35], [39.1, 1.15], [39.7, 2.3], [42.3, 2.4], [42.9, 1.0], [43.8, 1.15], [48.6, 1.45], [49.0, 1.9], [51.6, 2.0], [52.2, 1.7], [55.0, 1.8], [55.4, 1.0], [57.4, 1.2], [58.5, 1.15]],
+    x: [[27.5, 330], [35.0, 760], [35.6, 930], [36.3, 950], [36.5, 850], [37.5, 780], [38.8, 740], [41.0, 700], [42.2, 770], [48.0, 780], [48.7, 740], [49.0, 700], [51.6, 690], [52.2, 1040], [55.0, 1050], [55.4, 900], [57.4, 880], [58.5, 900]],
+    y: [[27.5, 440], [35.0, 430], [35.6, 350], [36.5, 400], [38.8, 430], [41.0, 450], [42.2, 570], [48.0, 560], [48.7, 400], [49.0, 380], [51.6, 380], [52.2, 360], [55.0, 360], [55.4, 430], [58.5, 430]],
+    z: [[27.5, 1.0], [35.0, 1.2], [35.6, 1.9], [36.3, 2.0], [36.5, 1.35], [38.8, 1.5], [41.0, 1.8], [42.2, .9], [48.0, .95], [48.7, 1.8], [49.0, 1.9], [51.6, 2.0], [52.2, 1.7], [55.0, 1.8], [55.4, 1.0], [57.4, 1.2], [58.5, 1.15]],
     rot: [[27.5, 0], [54, 0], [55.6, .04], [57.4, .02], [58.5, -.01]],
   };
   const cam = { t, x: K(camKeys.x, t), y: K(camKeys.y, t), z: K(camKeys.z, t), rot: K(camKeys.rot, t) };
@@ -129,27 +128,34 @@ function alleyScene(t) {
     wallLight(cx, 1010, 345, g * .9);
     wallHex(cx, { x: 1010, y: 345, t, g: clamp(g, 0, 1.6), crack: t > 36.3 ? 1 : .35 + .5 * sm(30, 36, t), charge: sm(35, 36.3, t) });
     // sombra del villano debajo
-    const lunge = K([[55.6, 0], [56.1, .36, 'in'], [56.9, .36], [57.4, 0]], t) * 1, sx = 1090 + K([[55.6, 0], [56.1, -60, 'in'], [56.9, -60], [57.4, 0]], t) + K([[57.0, 0], [57.5, 120, 'out']], t) * (t > 57 ? 1 : 0), hit = K([[57.0, 1], [57.8, 0]], t) * (t > 57 ? 1 : 0);
-    const hero = drawHero(t, { wallA: clamp(g * .7, 0, 1.4) * .6 + K([[42.6, 0], [43.6, .4]], t) * .0, lights: t > 42.5 ? [{ x: 1090, y: 420, col: [255, 40, 80], r: 420, a: .1 * sm(42.5, 44, t) }] : [] });
+    const lunge = K([[55.6, 0], [56.1, .12, 'in'], [56.9, .12], [57.4, 0]], t) * 1, sx = 1130 + K([[55.6, 0], [56.1, -20, 'in'], [56.9, -20], [57.4, 0]], t) + K([[57.0, 0], [57.5, 120, 'out']], t) * (t > 57 ? 1 : 0), hit = K([[57.0, 1], [57.8, 0]], t) * (t > 57 ? 1 : 0);
+    const hero = drawHero(t, { wallA: clamp(g * .7, 0, 1.4) * .6 + K([[42.6, 0], [43.6, .4]], t) * .0, lights: t > 42.5 ? [{ x: 1130, y: 420, col: [255, 40, 80], r: 420, a: .1 * sm(42.5, 44, t) }] : [] });
     drawSombra(cx, { x: sx, y: GROUND, scale: 1, t, appear: K([[42.5, 0], [44.2, 1, 'out']], t), talk: Math.max(amp('s', t), 0), lunge, hit, dir: -1 });
     const hand = hero.world(hero.sk.arms.n.wr);
-    // flujo de energía de la pared a la mano tras el estallido
+    // el estallido lo toca; la luz de la pared fluye a su pecho mientras está inconsciente: de ahí nace su poder
     if (t > 36.3 && t < 38.2) for (let i = 0; i < 4; i++) { const u = clamp((t - 36.3) / .9); bolt(cx, 1010, 345, lerp(1010, hand[0], u), lerp(345, hand[1], u), Math.floor(t * 20) * 7 + i, ORANGE, 2.6, 36); }
+    if (t > 41.9 && t < 48.9) {
+      const ch = hero.world(hero.sk.sh), fa = sm(41.9, 43.6, t) * (1 - sm(47.6, 48.9, t));
+      if (t < 47.0) for (let i = 0; i < 3; i++) bolt(cx, 1010, 345, ch[0] + 10, ch[1], Math.floor(t * 18) * 5 + i, ORANGE, 2.2 + fa * 1.2, 40);
+      glow(cx, ch[0], ch[1], 120 + 200 * fa, ORANGE, .7 * fa); hexSigil(cx, ch[0], ch[1] - 6, 46 + 54 * fa, t * 1.2, [255, 160, 70], .9 * fa, t); hexSigil(cx, ch[0], ch[1] - 6, 86 + 70 * fa, -t * .8, ORANGE, .5 * fa, t);
+      particles(cx, { t0: 41.9, t1: 48.5, rate: 60, life: 1.8, seed: 55, size: [1.2, 3.4], pos: (i, b, r) => [ch[0] + (r() - .5) * 150, ch[1] + (r() - .5) * 40], vel: r => [(r() - .5) * 40, -50 - r() * 120], col: () => [255, 170, 80] }, t);
+      if (t > 46.4 && t < 47.4) ring(cx, ch[0], ch[1], (t - 46.4) * 700, 8, [255, 220, 170], clamp(1 - (t - 46.4) * 1.3));
+    }
     // poder en la mano
-    const pw = K([[39.2, 0], [39.9, 1, 'back']], t) * (t < 58.4 ? 1 : 0) * (t > 36.9 ? 1 : 0);
+    const pw = K([[47.8, 0], [48.7, 1, 'back']], t) * (t < 58.4 ? 1 : 0) * (t > 47.5 ? 1 : 0);
     if (pw > 0.01) {
       const hr = 40 * pw + (t > 55.4 ? 14 : 0);
       glow(cx, hand[0] + 24, hand[1], 130 * pw, ORANGE, .8);
       hexSigil(cx, hand[0] + 30, hand[1], hr * 1.5, t * 1.4, [255, 150, 60], .95 * pw, t); hexSigil(cx, hand[0] + 30, hand[1], hr * 2.4, -t * .9, ORANGE, .5 * pw, t);
       for (let i = 0; i < 6; i++) { const a = t * 2.2 + i / 6 * TAU, rr = 80 * pw; hexPath(cx, hand[0] + 30 + Math.cos(a) * rr, hand[1] + Math.sin(a) * rr * .8, 7, a * 2); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgba(255,170,80,.9)'; cx.fill(); cx.restore(); }
-      particles(cx, { t0: 39.2, t1: 58.4, rate: 50, life: 1.3, seed: 21, size: [1.2, 3.2], pos: (i, b, r) => [hand[0] + 30 + (r() - .5) * 60, hand[1] + (r() - .5) * 60], vel: r => [(r() - .5) * 90, -30 - r() * 110], col: () => [255, 170, 80] }, t);
+      particles(cx, { t0: 47.8, t1: 58.4, rate: 50, life: 1.3, seed: 21, size: [1.2, 3.2], pos: (i, b, r) => [hand[0] + 30 + (r() - .5) * 60, hand[1] + (r() - .5) * 60], vel: r => [(r() - .5) * 90, -30 - r() * 110], col: () => [255, 170, 80] }, t);
     }
     // escudo hexagonal
     const R = K([[55.8, 0], [56.35, 135, 'back']], t) * (t > 55.8 ? 1 : 0);
-    if (R > 1 && t < 58.4) honeycomb(cx, hand[0] + 40, hand[1] + 14, R, [255, 130, 60], clamp((t - 55.8) * 4) * (1 - sm(57.9, 58.4, t)), t, 930, 420, 57.0);
+    if (R > 1 && t < 58.4) honeycomb(cx, hand[0] + 40, hand[1] + 14, R, [255, 130, 60], clamp((t - 55.8) * 4) * (1 - sm(57.9, 58.4, t)), t, 1000, 420, 57.0);
     // impacto
-    if (t > 57) { const u = t - 57; for (let k = 0; k < 3; k++) ring(cx, 930, 420, u * (900 - k * 200), 8 - k * 2, k ? RED : [255, 220, 160], clamp(1 - u * 1.6)); glow(cx, 930, 420, 360 * (1 - u * .5), [255, 200, 140], clamp(1 - u * 1.5));
-      particles(cx, { t0: 57, t1: 57.3, rate: 220, life: 1.1, seed: 4, size: [1.4, 3.4], shape: 'streak', pos: () => [930, 420], vel: r => { const a = r() * TAU, s = 200 + r() * 700; return [Math.cos(a) * s, Math.sin(a) * s]; }, col: () => [255, 190, 110] }, t); }
+    if (t > 57) { const u = t - 57; for (let k = 0; k < 3; k++) ring(cx, 1000, 420, u * (900 - k * 200), 8 - k * 2, k ? RED : [255, 220, 160], clamp(1 - u * 1.6)); glow(cx, 1000, 420, 360 * (1 - u * .5), [255, 200, 140], clamp(1 - u * 1.5));
+      particles(cx, { t0: 57, t1: 57.3, rate: 220, life: 1.1, seed: 4, size: [1.4, 3.4], shape: 'streak', pos: () => [1000, 420], vel: r => { const a = r() * TAU, s = 200 + r() * 700; return [Math.cos(a) * s, Math.sin(a) * s]; }, col: () => [255, 190, 110] }, t); }
     // estallido inicial
     if (burstT > 0 && burstT < 1.4) { for (let k = 0; k < 3; k++) ring(cx, 1010, 345, burstT * (1500 - k * 350), 12 - k * 3, k ? ORANGE : [255, 235, 200], clamp(1 - burstT * 1.2)); glow(cx, 1010, 345, 600, [255, 160, 70], clamp(1 - burstT * 1.1));
       particles(cx, { t0: 36.3, t1: 36.6, rate: 260, life: 1.4, seed: 8, size: [1.5, 3.6], shape: 'streak', pos: () => [1010, 345], vel: r => { const a = Math.PI * (.55 + r() * .9), s = 150 + r() * 900; return [Math.cos(a) * s, Math.sin(a) * s]; }, col: () => [255, 160, 70] }, t); }
@@ -224,7 +230,7 @@ function renderFrame(fr) {
   let pp = { frame: fr, bloom: .36, streak: .4, tint: [255, 140, 90], tintA: .12 };
   if (t < 6) coldOpen(t); else if (t < 10.5) logoScene(t); else if (t < 27.5) { streetScene(t); pp.tint = [60, 100, 255]; pp.tintA = .18; } else if (t < 58.5) { alleyScene(t); pp.tint = [140, 80, 200]; pp.tintA = .14; } else { endCard(t); }
   // destellos blancos y viraje
-  const fl = K([[36.28, 0], [36.34, 1, 'out'], [36.9, 0]], t) * .85 + (t > 56.98 ? K([[57.0, 1], [57.7, 0, 'out']], t) * .9 : 0) + K([[42.4, 0], [42.5, .4], [43.0, 0]], t);
+  const fl = K([[36.28, 0], [36.34, 1, 'out'], [36.9, 0]], t) * .85 + (t > 56.98 ? K([[57.0, 1], [57.7, 0, 'out']], t) * .9 : 0);
   if (fl > .01) { cx.fillStyle = `rgba(255,${235 - fl * 20 | 0},${200},${fl})`; cx.fillRect(0, 0, SW, SH); }
   pp.aberr = Math.max(0, shakeAt(t) * .25) + (t > 36.3 && t < 36.9 ? 4 : 0);
   postprocess(cx, pp);
