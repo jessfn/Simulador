@@ -6,7 +6,8 @@ function skyGrad(ctx, top, mid, bot) {
 }
 function stars(ctx, t, camX, par = .02) {
   const r = rng(11); ctx.save();
-  for (let i = 0; i < 160; i++) { const x = r() * W * 1.6 - camX * par, y = r() * 330, s = r() * 1.6 + .3, tw = .6 + .4 * Math.sin(t * (1 + r() * 3) + i); ctx.fillStyle = `rgba(210,225,255,${tw * (.5 + r() * .5)})`; ctx.fillRect(((x % (W * 1.6)) + W * 1.6) % (W * 1.6) - W * .3, y, s, s); }
+  for (let i = 0; i < 260; i++) { const rx = r(), y = r() * 700 - 250, s = r() * 1.8 + .4, tw = .6 + .4 * Math.sin(t * (1 + r() * 3) + i), a = .4 + r() * .6;
+    const x = camX - 500 + ((rx * 1000 - camX * par) % 1000 + 1000) % 1000; ctx.fillStyle = `rgba(210,225,255,${tw * a})`; ctx.fillRect(x, y, s, s); }
   ctx.restore();
 }
 function moon(ctx, x, y, r) {
@@ -97,7 +98,7 @@ function fog(ctx, camX, t, col, a, y, hgt, speed = 12, par = .9) {
 function sceneStreet(ctx, o) { // o: {t, camX, blackout, lampsOn}
   const { t, camX, blackout } = o;
   skyGrad(ctx, '#050818', '#171a45', '#3a2c63');
-  stars(ctx, t, camX); moon(ctx, 900 + camX * .97 - camX * .0, 150, 56);
+  stars(ctx, t, camX); moon(ctx, camX + 110, 110, 58);
   // nubes
   ctx.save(); for (let i = 0; i < 5; i++) { const x = camX * .9 + ((i * 400 + t * 6) % 1800) - 500, y = 120 + (i * 53) % 160; const g = ctx.createRadialGradient(x, y, 0, x, y, 260); g.addColorStop(0, 'rgba(60,58,120,.28)'); g.addColorStop(1, 'rgba(60,58,120,0)'); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, .22); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, 260, 0, TAU); ctx.fill(); ctx.restore(); } ctx.restore();
   const hor = ctx.createLinearGradient(0, 330, 0, 520); hor.addColorStop(0, 'rgba(255,120,90,0)'); hor.addColorStop(1, 'rgba(255,120,110,.22)'); ctx.fillStyle = hor; ctx.fillRect(camX - W, 330, W * 2, 200);
@@ -144,8 +145,7 @@ function sceneAlley(ctx, o) { // o:{t, glyph(0..1), crack(0..1), neon, burst}
   // letrero neón parpadeante
   const nf = (.65 + .35 * Math.sin(t * 7)) * (hash(Math.floor(t * 12)) < .08 ? .2 : 1) * (o.neon ?? 1);
   ctx.save(); ctx.strokeStyle = rgba([255, 60, 170], nf); ctx.shadowColor = '#ff3cb0'; ctx.shadowBlur = 24; ctx.lineWidth = 6; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(420, 190); ctx.lineTo(420, 250); ctx.moveTo(420, 190); ctx.quadraticCurveTo(452, 190, 452, 208); ctx.quadraticCurveTo(452, 222, 420, 222); ctx.moveTo(420, 222); ctx.quadraticCurveTo(458, 222, 458, 238); ctx.quadraticCurveTo(458, 250, 420, 250);
-  ctx.moveTo(490, 250); ctx.lineTo(490, 190); ctx.moveTo(490, 190); ctx.lineTo(530, 190); ctx.moveTo(490, 220); ctx.lineTo(522, 220); ctx.moveTo(490, 250); ctx.lineTo(530, 250); ctx.stroke(); ctx.restore();
+  hexPath(ctx, 470, 220, 52, .52); ctx.stroke(); hexPath(ctx, 470, 220, 30, .52); ctx.stroke(); ctx.stroke(); ctx.restore();
   glow(ctx, 470, 220, 260, [255, 60, 170], .22 * nf);
   // contenedor
   ctx.fillStyle = '#1d3a38'; ctx.strokeStyle = '#08121a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(90, GROUND - 130, 210, 130, 8); ctx.fill(); ctx.stroke();

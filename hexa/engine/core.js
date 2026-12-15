@@ -124,6 +124,7 @@ const PP = {};
 function ppInit(W, H) {
   PP.W = W; PP.H = H;
   PP.small = Object.assign(document.createElement('canvas'), { width: W / 4, height: H / 4 });
+  PP.strk = Object.assign(document.createElement('canvas'), { width: 20, height: H / 4 });
   PP.tmp = Object.assign(document.createElement('canvas'), { width: W, height: H });
   PP.grain = [];
   for (let k = 0; k < 4; k++) {
@@ -145,6 +146,9 @@ function postprocess(ctx, o) {
   sx.clearRect(0, 0, W / 4, H / 4); sx.filter = 'brightness(1.15) contrast(1.25) saturate(1.3)'; sx.drawImage(cv, 0, 0, W / 4, H / 4); sx.filter = 'none';
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = o.bloom ?? .5; ctx.filter = 'blur(10px)'; ctx.drawImage(PP.small, 0, 0, W, H);
   ctx.filter = 'blur(26px)'; ctx.globalAlpha = (o.bloom ?? .5) * .6; ctx.drawImage(PP.small, 0, 0, W, H); ctx.restore();
+  // destello anamórfico horizontal (sólo altas luces)
+  const kx = PP.strk.getContext('2d'); kx.clearRect(0, 0, 20, H / 4); kx.filter = 'brightness(.55) contrast(2.6)'; kx.drawImage(PP.small, 0, 0, 20, H / 4); kx.filter = 'none';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = o.streak ?? .55; ctx.filter = 'blur(3px)'; ctx.drawImage(PP.strk, 0, 0, W, H); ctx.restore();
   // aberración cromática en impactos
   if (o.aberr > .5) {
     const t = PP.tmp.getContext('2d'); t.clearRect(0, 0, W, H); t.drawImage(cv, 0, 0);

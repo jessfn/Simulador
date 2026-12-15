@@ -2,7 +2,7 @@
 // ciclo de caminata anclado a la distancia recorrida (los pies no resbalan), parpadeo,
 // respiración, seguimiento de mirada, lipsync por volumen de voz y cabello con inercia.
 const HC = {
-  skin: '#f4d8c5', skinSh: '#d9a98f', skinDk: '#b4806a',
+  skin: '#e6bfa4', skinSh: '#c58f74', skinDk: '#9a6650',
   hair: '#1c120e', hair2: '#33211a', hairHi: '#6b4733',
   hood: '#1f3358', hoodLt: '#34558c', hoodDk: '#0f1a30', accent: '#38e0cf',
   jeans: '#2d4270', jeansDk: '#18233f', shoe: '#f3f3f6', shoeDk: '#b9bccb', sole: '#d6322e',
@@ -198,7 +198,7 @@ function drawHead(ctx, sk, p, F, t) {
   ctx.bezierCurveTo(-52 + sx * .4, -4, -50 + sx, 18 + sy, -40 + sx * 1.3, 32 + sy);
   ctx.quadraticCurveTo(-30 + sx * 1.2, 40 + sy, -22 + sx, 30); ctx.lineTo(0, 10); ctx.lineTo(10, -30); ctx.closePath(); ctx.fill(); ctx.stroke();
   // cabeza
-  const sg = ctx.createLinearGradient(-30, -44, 40, 46); sg.addColorStop(0, '#f9e2d1'); sg.addColorStop(.55, HC.skin); sg.addColorStop(1, HC.skinSh);
+  const sg = ctx.createLinearGradient(-30, -44, 40, 46); sg.addColorStop(0, '#f0cdb4'); sg.addColorStop(.55, HC.skin); sg.addColorStop(1, HC.skinSh);
   ctx.fillStyle = sg; ctx.beginPath();
   ctx.moveTo(-34, -8); ctx.bezierCurveTo(-36, -34, -12, -46, 10, -44); ctx.bezierCurveTo(30, -42, 42, -26, 42, -6); ctx.bezierCurveTo(42, 6, 41, 14, 38, 20);
   ctx.bezierCurveTo(34, 36, 20, 44, 4, 43); ctx.bezierCurveTo(-14, 42, -32, 30, -34, -8); ctx.closePath(); ctx.fill(); ctx.stroke();

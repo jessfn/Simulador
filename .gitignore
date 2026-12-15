@@ -15,3 +15,6 @@ deploy/deploy.env
 # Fotos y archivos subidos - NUNCA subirlos al repositorio
 uploads/
 backend/uploads/
+hexa/build/*.mp4
+hexa/build/*.wav
+hexa/out/
