@@ -202,7 +202,7 @@ function logoScene(t) { // t en [6.0, 10.5] del reloj original del logo
 // ---- estilos de tarjetas (A: losa 3D extruida, B: hexágonos 3D, C: cristal) ----
 function extrude(pathFn, x, y, depth, topFill, sideFill) { for (let d = depth; d > 0; d--) { cx.save(); cx.translate(0, d); pathFn(x, y); cx.fillStyle = sideFill; cx.fill(); cx.restore(); } pathFn(x, y); cx.fillStyle = topFill; cx.fill(); }
 function card3dSlab(c, i, ap, hl) {
-  const w = 470, h = 84, x = lerp(SW + 40, (SW - w) / 2, ap), y = 1030 + i * 112, dep = 10, rr = 20;
+  const w = 470, h = 84, x = lerp(SW + 40, (SW - w) / 2, ap), y = 1000 + i * 102, dep = 10, rr = 20;
   const P = (px, py) => { cx.beginPath(); cx.roundRect(px, py, w, h, rr); };
   cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 22; cx.shadowOffsetY = 14; P(x, y + dep); cx.fillStyle = '#000'; cx.fill(); cx.shadowColor = 'transparent'; cx.shadowOffsetY = 0;
   const tf = cx.createLinearGradient(0, y, 0, y + h); tf.addColorStop(0, `rgb(${70 + hl * 90},${34 + hl * 20},${52})`); tf.addColorStop(1, `rgb(${34 + hl * 40},14,${28})`);
@@ -242,7 +242,7 @@ function endOverlay(t) {
   // título compacto bajo el logo
   cx.save(); cx.translate(SW / 2, 292); cx.scale(.8 + .2 * pop, .8 + .2 * pop); cx.globalAlpha = clamp(u * 4); cx.textAlign = 'center'; cx.font = '900 58px Inter'; cx.lineJoin = 'round';
   const tg = cx.createLinearGradient(0, -50, 0, 70); tg.addColorStop(0, '#fff'); tg.addColorStop(.55, '#ffd9b0'); tg.addColorStop(1, '#ff7a3a'); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 22; cx.strokeStyle = '#2a0508'; cx.lineWidth = 10; cx.strokeText('¿QUÉ HARÁ', 0, 0); cx.strokeText('HENSEL?', 0, 62); cx.fillStyle = tg; cx.fillText('¿QUÉ HARÁ', 0, 0); cx.fillText('HENSEL?', 0, 62); cx.restore();
-  const CARDS = [['1', 'SEGUIR LA LUZ', 'Descubrir qué cayó', 1.38, 3.8], ['2', 'IR A OTRO LUGAR', 'Alejarse del bosque', 4.21, 6.46]];
+  const CARDS = [['1', 'SEGUIR LA LUZ', 'Descubrir qué cayó', 1.7, 4.1], ['2', 'IR A OTRO LUGAR', 'Alejarse del bosque', 4.6, 7.0]];
   const CS = window.CARD_STYLE || 'A';
   CARDS.forEach((c, i) => {
     const tc = TL.cards[i], ap = EASE.back(clamp((t - tc) / .55)); if (ap <= 0) return;
@@ -251,9 +251,9 @@ function endOverlay(t) {
     if (CS === 'A') card3dSlab(c, i, ap, hl); else if (CS === 'B') cardHex(c, i, ap, hl); else cardGlass(c, i, ap, hl);
     cx.restore();
   });
-  const ca = clamp((t - TL.cta) / .5), bar = clamp((t - TL.cta) / 5.0);
-  cx.save(); cx.globalAlpha = ca; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '900 30px Inter'; cx.shadowColor = '#000'; cx.shadowBlur = 10; cx.fillText('COMENTA 1 o 2', SW / 2, 1238); cx.restore();
-  cx.fillStyle = 'rgba(255,255,255,.15)'; cx.fillRect(SW / 2 - 200, 1256, 400, 5); cx.fillStyle = '#ff5a2a'; cx.fillRect(SW / 2 - 200, 1256, 400 * bar * ca, 5);
+  const ca = clamp((t - TL.cta) / .5), bar = clamp((t - TL.cta) / 6.5);
+  cx.save(); cx.globalAlpha = ca; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '900 30px Inter'; cx.shadowColor = '#000'; cx.shadowBlur = 10; cx.fillText(u > 10.7 ? 'SÍGUEME · COMPARTE · COMENTA' : 'COMENTA 1 o 2', SW / 2, 1240); cx.restore();
+  cx.fillStyle = 'rgba(255,255,255,.15)'; cx.fillRect(SW / 2 - 200, 1258, 400, 5); cx.fillStyle = '#ff5a2a'; cx.fillRect(SW / 2 - 200, 1258, 400 * bar * ca, 5);
 }
 // ---------- subtítulos y marca ----------
 function captions(t) {
@@ -298,7 +298,7 @@ function renderFrame(fr) {
   endOverlay(t);
   // fundidos a negro entre escenas
   const cuts = [13.8, 18.4, 40.4, 57.8, 68.8, 94.6]; let d = 0; for (const c of cuts) d = Math.max(d, 1 - Math.min(1, Math.abs(t - c) / .22));
-  d = Math.max(d, K([[0, 1], [.5, 0]], t), K([[128.9, 0], [130, 1]], t));
+  d = Math.max(d, K([[0, 1], [.5, 0]], t), K([[133.9, 0], [135, 1]], t));
   if (d > 0) { cx.fillStyle = `rgba(0,0,0,${d})`; cx.fillRect(0, 0, SW, SH); }
   badge(t); captions(t);
 }
