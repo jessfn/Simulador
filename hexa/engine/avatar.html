@@ -12,12 +12,56 @@ const img = new Image(); img.onload = () => {
   // rayos
   cx.save(); cx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .22; cx.beginPath(); cx.moveTo(SZ / 2, SZ * .5); cx.lineTo(SZ / 2 + Math.cos(a - .05) * 1100, SZ * .5 + Math.sin(a - .05) * 1100); cx.lineTo(SZ / 2 + Math.cos(a + .05) * 1100, SZ * .5 + Math.sin(a + .05) * 1100); cx.fillStyle = 'rgba(255,70,60,.05)'; cx.fill(); } cx.restore();
   // logo grande detrás con brillo
-  const lw = 940, lh = lw * 756 / 1344; cx.save(); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 60; cx.globalAlpha = .95; cx.drawImage(img, (SZ - lw) / 2, 60, lw, lh); cx.restore();
+  const lw = 940, lh = lw * 756 / 1344; cx.save(); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 60; cx.globalAlpha = .95; cx.drawImage(img, (SZ - lw) / 2, 40, lw, lh); cx.restore();
   // halo detrás de Hensel
   g = cx.createRadialGradient(SZ/2, 640, 20, SZ/2, 640, 420); g.addColorStop(0, 'rgba(255,90,60,.35)'); g.addColorStop(1, 'rgba(255,90,60,0)'); cx.fillStyle = g; cx.fillRect(0, 0, SZ, SZ);
-  // Hensel
-  const style = { hasPack: false, headScale: 1.34, hairStyle: 'wavy' };
-  drawHensel(cx, { x: SZ / 2 - 10, y: 1500 + OY, dir: 1, scale: SC, t: 1.0, style, seed: .4, poseFn: tt => poseAt([[0, 'idle']], tt), distFn: () => 0, walkFn: () => 0, reachWorld: [0, 0], lights: [{ x: 200, y: 100, col: [255, 120, 90], r: 900, a: .28 }, { x: 900, y: 150, col: [120, 150, 255], r: 800, a: .18 }], amb: [40, 20, 60, .1], voice: 0, lift: 0 });
+  // Hensel de frente
+  const X = SZ / 2, Y = 690, ink = 'rgba(10,6,20,.8)';
+  const ell = (x, y, rx, ry, fill, st, lw = 5) => { cx.beginPath(); cx.ellipse(x, y, rx, ry, 0, 0, 7); if (fill) { cx.fillStyle = fill; cx.fill(); } if (st) { cx.strokeStyle = st; cx.lineWidth = lw; cx.stroke(); } };
+  cx.save(); cx.lineJoin = 'round'; cx.lineCap = 'round';
+  cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = 40; cx.shadowOffsetY = 18;
+  // pelo de atrás
+  ell(X, Y - 20, 200, 215, HC.hair, ink); cx.shadowColor = 'transparent'; cx.shadowBlur = 0; cx.shadowOffsetY = 0;
+  // hombros / sudadera
+  let hg = cx.createLinearGradient(0, Y + 190, 0, SZ); hg.addColorStop(0, HC.hoodLt); hg.addColorStop(1, HC.hood);
+  cx.beginPath(); cx.moveTo(X - 360, SZ + 10); cx.bezierCurveTo(X - 350, Y + 250, X - 260, Y + 190, X - 120, Y + 170); cx.lineTo(X + 120, Y + 170); cx.bezierCurveTo(X + 260, Y + 190, X + 350, Y + 250, X + 360, SZ + 10); cx.closePath(); cx.fillStyle = hg; cx.fill(); cx.strokeStyle = ink; cx.lineWidth = 6; cx.stroke();
+  // cuello
+  let ng = cx.createLinearGradient(0, Y + 100, 0, Y + 200); ng.addColorStop(0, HC.skinSh); ng.addColorStop(1, HC.skinDk);
+  cx.beginPath(); cx.roundRect(X - 62, Y + 90, 124, 110, 30); cx.fillStyle = ng; cx.fill(); cx.strokeStyle = ink; cx.lineWidth = 5; cx.stroke();
+  // cuello de la sudadera (capucha)
+  cx.beginPath(); cx.moveTo(X - 120, Y + 170); cx.bezierCurveTo(X - 95, Y + 235, X + 95, Y + 235, X + 120, Y + 170); cx.bezierCurveTo(X + 80, Y + 150, X - 80, Y + 150, X - 120, Y + 170); cx.fillStyle = HC.hoodDk; cx.fill(); cx.strokeStyle = ink; cx.lineWidth = 5; cx.stroke();
+  cx.fillStyle = HC.accent; cx.shadowColor = HC.accent; cx.shadowBlur = 12; cx.fillRect(X - 5, Y + 215, 10, 70); cx.shadowBlur = 0;
+  // orejas
+  for (const sg of [-1, 1]) { ell(X + sg * 168, Y + 10, 28, 40, HC.skinSh, ink, 5); ell(X + sg * 168, Y + 12, 13, 22, HC.skinDk); }
+  // cabeza
+  let fg = cx.createRadialGradient(X - 40, Y - 70, 30, X, Y, 230); fg.addColorStop(0, '#f2cdb4'); fg.addColorStop(.7, HC.skin); fg.addColorStop(1, HC.skinSh);
+  cx.beginPath(); cx.ellipse(X, Y + 5, 168, 190, 0, 0, 7); cx.fillStyle = fg; cx.fill(); cx.strokeStyle = ink; cx.lineWidth = 6; cx.stroke();
+  // mejillas
+  for (const sg of [-1, 1]) { const rg = cx.createRadialGradient(X + sg * 92, Y + 80, 4, X + sg * 92, Y + 80, 48); rg.addColorStop(0, 'rgba(255,120,120,.5)'); rg.addColorStop(1, 'rgba(255,120,120,0)'); cx.fillStyle = rg; cx.fillRect(X + sg * 92 - 50, Y + 30, 100, 100); }
+  // ojos
+  for (const sg of [-1, 1]) { const ex = X + sg * 66, ey = Y + 8;
+    ell(ex, ey, 40, 36, '#fff', ink, 4);
+    ell(ex + 2, ey - 2, 23, 25, '#5a3a28'); ell(ex + 2, ey - 2, 14, 16, '#140a08'); ell(ex - 6, ey - 12, 7, 7, '#fff'); ell(ex + 9, ey + 8, 3.5, 3.5, 'rgba(255,255,255,.8)');
+    cx.beginPath(); cx.ellipse(ex, ey, 40, 36, 0, Math.PI * 1.08, Math.PI * 1.92); cx.strokeStyle = ink; cx.lineWidth = 8; cx.stroke();
+    // cejas (ligeramente tristes/esperanzadas)
+    cx.beginPath(); cx.moveTo(ex - sg * 38, Y - 48 - sg * 0); cx.quadraticCurveTo(ex, Y - 74, ex + sg * 38, Y - 50 - 12); cx.strokeStyle = HC.hair2; cx.lineWidth = 12; cx.stroke(); }
+  // nariz
+  cx.beginPath(); cx.moveTo(X - 4, Y + 38); cx.quadraticCurveTo(X - 20, Y + 78, X + 2, Y + 82); cx.quadraticCurveTo(X + 16, Y + 84, X + 20, Y + 74); cx.strokeStyle = HC.skinDk; cx.lineWidth = 6; cx.stroke();
+  // boca sonrisa suave
+  cx.beginPath(); cx.moveTo(X - 46, Y + 118); cx.quadraticCurveTo(X, Y + 152, X + 46, Y + 116); cx.strokeStyle = '#7a3a34'; cx.lineWidth = 8; cx.stroke();
+  // flequillo ondulado
+  cx.fillStyle = HC.hair; cx.strokeStyle = ink; cx.lineWidth = 6;
+  cx.beginPath(); cx.moveTo(X - 176, Y - 20);
+  cx.bezierCurveTo(X - 200, Y - 190, X - 90, Y - 245, X, Y - 240); cx.bezierCurveTo(X + 90, Y - 245, X + 200, Y - 190, X + 176, Y - 20);
+  cx.bezierCurveTo(X + 150, Y - 70, X + 140, Y - 110, X + 110, Y - 118);
+  cx.bezierCurveTo(X + 90, Y - 70, X + 40, Y - 120, X + 20, Y - 100); cx.bezierCurveTo(X - 10, Y - 70, X - 50, Y - 125, X - 80, Y - 108);
+  cx.bezierCurveTo(X - 100, Y - 80, X - 140, Y - 90, X - 176, Y - 20); cx.closePath(); cx.fill(); cx.stroke();
+  // volumen y brillos del pelo
+  for (const [dx, dy, r] of [[-130, -170, 52], [-60, -215, 56], [30, -225, 58], [110, -195, 54], [160, -130, 44], [-165, -110, 40]]) ell(X + dx, Y + dy, r, r * .9, HC.hair, ink, 5);
+  cx.beginPath(); cx.moveTo(X - 110, Y - 190); cx.quadraticCurveTo(X - 20, Y - 235, X + 90, Y - 190); cx.strokeStyle = HC.hairHi; cx.lineWidth = 9; cx.stroke();
+  cx.restore();
+  // luz de borde roja
+  cx.save(); cx.globalCompositeOperation = 'lighter'; g = cx.createLinearGradient(0, 0, SZ, 0); g.addColorStop(0, 'rgba(255,60,40,.0)'); g.addColorStop(.12, 'rgba(255,60,40,.12)'); g.addColorStop(.3, 'rgba(255,60,40,0)'); g.addColorStop(.7, 'rgba(90,110,255,0)'); g.addColorStop(.88, 'rgba(90,110,255,.12)'); g.addColorStop(1, 'rgba(90,110,255,0)'); cx.fillStyle = g; cx.fillRect(0, 0, SZ, SZ); cx.restore();
   // viñeta
   g = cx.createRadialGradient(SZ/2, SZ/2, SZ*.35, SZ/2, SZ/2, SZ*.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); cx.fillStyle = g; cx.fillRect(0, 0, SZ, SZ);
   window.READY = true;
