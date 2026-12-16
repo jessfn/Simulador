@@ -1,16 +1,14 @@
 {
  "voices": {
   "narrador": {
-   "voice_id": "6THLzUhwFJenQdDjg84s",
-   "owner": "7e6fd7cf0c0117e4bf067023849dbd58fc4c86bc535bb00d126769de7067d03f",
+   "voice_id": "imFXYz8XIletRKLZZQaA",
    "stability": 0.5,
    "style": 0.0,
    "fx": "narr",
    "model": "eleven_v3"
   },
   "hensel": {
-   "voice_id": "1tDEBGOo8EqEPApM49eJ",
-   "owner": "b11ba57b5815bf861c2cb764605fd53a9544948008706505e87a2765ac4b5717",
+   "voice_id": "4q9aciHyS16Z2JcJdFKH",
    "stability": 0.0,
    "style": 0.0,
    "fx": "",
