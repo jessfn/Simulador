@@ -198,26 +198,62 @@ function logoScene(t) { // t en [6.0, 10.5] del reloj original del logo
   cx.fillStyle = `rgba(255,255,255,${K([[6.0, .9], [6.35, 0, 'out']], t)})`; cx.fillRect(0, 0, SW, SH);
 }
 // ---------- final: elige ----------
+
+// ---- estilos de tarjetas (A: losa 3D extruida, B: hexágonos 3D, C: cristal) ----
+function extrude(pathFn, x, y, depth, topFill, sideFill) { for (let d = depth; d > 0; d--) { cx.save(); cx.translate(0, d); pathFn(x, y); cx.fillStyle = sideFill; cx.fill(); cx.restore(); } pathFn(x, y); cx.fillStyle = topFill; cx.fill(); }
+function card3dSlab(c, i, ap, hl) {
+  const w = 470, h = 84, x = lerp(SW + 40, (SW - w) / 2, ap), y = 1030 + i * 112, dep = 10, rr = 20;
+  const P = (px, py) => { cx.beginPath(); cx.roundRect(px, py, w, h, rr); };
+  cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 22; cx.shadowOffsetY = 14; P(x, y + dep); cx.fillStyle = '#000'; cx.fill(); cx.shadowColor = 'transparent'; cx.shadowOffsetY = 0;
+  const tf = cx.createLinearGradient(0, y, 0, y + h); tf.addColorStop(0, `rgb(${70 + hl * 90},${34 + hl * 20},${52})`); tf.addColorStop(1, `rgb(${34 + hl * 40},14,${28})`);
+  extrude(P, x, y, dep, tf, `rgb(${52 + hl * 30},14,18)`);
+  P(x, y); cx.strokeStyle = `rgba(255,${150 + hl * 80},110,${.5 + hl * .5})`; cx.lineWidth = 2; cx.stroke();
+  const gl = cx.createLinearGradient(0, y, 0, y + h * .5); gl.addColorStop(0, 'rgba(255,255,255,.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); cx.beginPath(); cx.roundRect(x + 3, y + 3, w - 6, h * .5, rr - 3); cx.fillStyle = gl; cx.fill();
+  hexPath(cx, x + 52, y + h / 2, 29, Math.PI / 6); const hf = cx.createLinearGradient(0, y + 14, 0, y + h - 14); hf.addColorStop(0, '#ffb070'); hf.addColorStop(1, '#ff4a24'); cx.fillStyle = hf; cx.shadowColor = '#ff4a20'; cx.shadowBlur = 8 + hl * 16; cx.fill(); cx.shadowBlur = 0;
+  cx.fillStyle = '#2a0608'; cx.font = '900 32px Inter'; cx.textAlign = 'center'; cx.fillText(c[0], x + 52, y + h / 2 + 11);
+  cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.font = '900 29px Inter'; cx.fillText(c[1], x + 100, y + 38); cx.fillStyle = '#ffb899'; cx.font = '700 19px Inter'; cx.fillText(c[2], x + 101, y + 65);
+}
+function cardHex(c, i, ap, hl) {
+  const R = 78, cxp = SW / 2 + (i ? 1 : -1) * 170, cyp = lerp(1400, 1090, ap), dep = 14;
+  const P = (px, py) => hexPath(cx, px, py, R, Math.PI / 6);
+  cx.shadowColor = 'rgba(0,0,0,.7)'; cx.shadowBlur = 24; cx.shadowOffsetY = 16; P(cxp, cyp + dep); cx.fillStyle = '#000'; cx.fill(); cx.shadowColor = 'transparent'; cx.shadowOffsetY = 0;
+  const tf = cx.createLinearGradient(cxp - R, cyp - R, cxp + R, cyp + R); tf.addColorStop(0, `rgb(${255},${150 + hl * 60},80)`); tf.addColorStop(1, `rgb(${200 + hl * 40},50,30)`);
+  extrude(P, cxp, cyp, dep, tf, '#7a1a10');
+  P(cxp, cyp); cx.strokeStyle = 'rgba(255,230,200,.85)'; cx.lineWidth = 2.5; cx.shadowColor = '#ff6030'; cx.shadowBlur = 6 + hl * 22; cx.stroke(); cx.shadowBlur = 0;
+  cx.fillStyle = '#2a0608'; cx.textAlign = 'center'; cx.font = '900 66px Inter'; cx.fillText(c[0], cxp, cyp + 23);
+  cx.fillStyle = '#fff'; cx.font = '900 25px Inter'; cx.shadowColor = '#000'; cx.shadowBlur = 8; cx.fillText(c[1], cxp, cyp + R + dep + 38); cx.shadowBlur = 0; cx.fillStyle = '#ffb899'; cx.font = '700 18px Inter'; cx.fillText(c[2], cxp, cyp + R + dep + 64);
+}
+function cardGlass(c, i, ap, hl) {
+  const w = 300, h = 150, x = SW / 2 + (i ? 14 : -w - 14), y = lerp(1400, 1040, ap), rr = 26, dep = 6;
+  const P = (px, py) => { cx.beginPath(); cx.roundRect(px, py, w, h, rr); };
+  cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 24; cx.shadowOffsetY = 12; P(x, y); cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fill(); cx.shadowColor = 'transparent'; cx.shadowOffsetY = 0;
+  const g = cx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, `rgba(255,255,255,${.22 + hl * .1})`); g.addColorStop(1, `rgba(255,120,80,${.1 + hl * .15})`); P(x, y); cx.fillStyle = g; cx.fill();
+  const bd = cx.createLinearGradient(x, y, x, y + h); bd.addColorStop(0, `rgba(255,255,255,${.7 + hl * .3})`); bd.addColorStop(1, `rgba(255,110,70,${.5 + hl * .5})`); cx.strokeStyle = bd; cx.lineWidth = 2; cx.stroke();
+  cx.fillStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.roundRect(x + 4, y + 4, w - 8, h * .38, rr - 4); cx.fill();
+  hexPath(cx, x + w / 2, y + 42, 26, Math.PI / 6); const hf = cx.createLinearGradient(0, y + 16, 0, y + 68); hf.addColorStop(0, '#ffb070'); hf.addColorStop(1, '#ff4a24'); cx.fillStyle = hf; cx.shadowColor = '#ff4a20'; cx.shadowBlur = 8 + hl * 18; cx.fill(); cx.shadowBlur = 0;
+  cx.fillStyle = '#2a0608'; cx.textAlign = 'center'; cx.font = '900 30px Inter'; cx.fillText(c[0], x + w / 2, y + 53);
+  cx.fillStyle = '#fff'; cx.font = '900 24px Inter'; cx.fillText(c[1], x + w / 2, y + 108); cx.fillStyle = '#ffc2a8'; cx.font = '700 16px Inter'; cx.fillText(c[2], x + w / 2, y + 133);
+}
 function endOverlay(t) {
   const t0 = TL.voice.n03; if (t < t0 - .2) return;
   const a = clamp((t - t0 + .2) / .8);
   const g = cx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, `rgba(0,0,0,${.78 * a})`); g.addColorStop(.35, `rgba(0,0,0,${.15 * a})`); g.addColorStop(.62, `rgba(0,0,0,${.2 * a})`); g.addColorStop(1, `rgba(0,0,0,${.86 * a})`); cx.fillStyle = g; cx.fillRect(0, 0, SW, SH);
   const u = t - t0, pop = EASE.back(clamp(u / .5));
-  cx.save(); cx.translate(SW / 2, 230); cx.scale(.7 + .3 * pop, .7 + .3 * pop); cx.globalAlpha = clamp(u * 4); cx.textAlign = 'center'; cx.font = '900 96px Inter'; cx.lineJoin = 'round';
-  const tg = cx.createLinearGradient(0, -90, 0, 130); tg.addColorStop(0, '#fff'); tg.addColorStop(.5, '#ffd9b0'); tg.addColorStop(1, '#ff7a3a'); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 36; cx.strokeStyle = '#2a0508'; cx.lineWidth = 16; cx.strokeText('¿QUÉ HARÁ', 0, 0); cx.strokeText('HENSEL?', 0, 104); cx.fillStyle = tg; cx.fillText('¿QUÉ HARÁ', 0, 0); cx.fillText('HENSEL?', 0, 104); cx.restore();
-  const CARDS = [['1', 'SEGUIR LA LUZ', 'Descubrir qué cayó del cielo', 1.38, 3.8], ['2', 'IR A OTRO LUGAR', 'Alejarse del bosque', 4.21, 6.46]];
+  // título compacto bajo el logo
+  cx.save(); cx.translate(SW / 2, 292); cx.scale(.8 + .2 * pop, .8 + .2 * pop); cx.globalAlpha = clamp(u * 4); cx.textAlign = 'center'; cx.font = '900 58px Inter'; cx.lineJoin = 'round';
+  const tg = cx.createLinearGradient(0, -50, 0, 70); tg.addColorStop(0, '#fff'); tg.addColorStop(.55, '#ffd9b0'); tg.addColorStop(1, '#ff7a3a'); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 22; cx.strokeStyle = '#2a0508'; cx.lineWidth = 10; cx.strokeText('¿QUÉ HARÁ', 0, 0); cx.strokeText('HENSEL?', 0, 62); cx.fillStyle = tg; cx.fillText('¿QUÉ HARÁ', 0, 0); cx.fillText('HENSEL?', 0, 62); cx.restore();
+  const CARDS = [['1', 'SEGUIR LA LUZ', 'Descubrir qué cayó', 1.38, 3.8], ['2', 'IR A OTRO LUGAR', 'Alejarse del bosque', 4.21, 6.46]];
+  const CS = window.CARD_STYLE || 'A';
   CARDS.forEach((c, i) => {
     const tc = TL.cards[i], ap = EASE.back(clamp((t - tc) / .55)); if (ap <= 0) return;
     const act = u >= c[3] && u < c[4] ? 1 : 0, fin = t > TL.cta ? .5 + .5 * Math.sin(t * 5 + i * 2) : 0, hl = Math.max(act, fin * .6);
-    const x = lerp(SW + 40, 40, ap), y = 930 + i * 150, w = 640, h = 124;
     cx.save(); cx.globalAlpha = clamp((t - tc) * 5);
-    const gg = cx.createLinearGradient(x, y, x + w, y); gg.addColorStop(0, `rgba(${40 + hl * 70},10,18,.92)`); gg.addColorStop(1, 'rgba(14,6,16,.92)'); cx.fillStyle = gg; cx.strokeStyle = `rgba(255,${90 + hl * 100},60,${.55 + hl * .45})`; cx.lineWidth = 3 + hl * 2; cx.shadowColor = '#ff4a20'; cx.shadowBlur = 10 + hl * 28; cx.beginPath(); cx.roundRect(x, y, w, h, 22); cx.fill(); cx.stroke(); cx.shadowBlur = 0;
-    hexPath(cx, x + 66, y + h / 2, 46, Math.PI / 6); cx.fillStyle = `rgba(255,${100 + hl * 60},50,.95)`; cx.fill(); cx.fillStyle = '#2a0608'; cx.font = '900 56px Inter'; cx.textAlign = 'center'; cx.fillText(c[0], x + 66, y + h / 2 + 20);
-    cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.font = '900 44px Inter'; cx.fillText(c[1], x + 134, y + 58); cx.fillStyle = '#ffb899'; cx.font = '700 27px Inter'; cx.fillText(c[2], x + 136, y + 98); cx.restore();
+    if (CS === 'A') card3dSlab(c, i, ap, hl); else if (CS === 'B') cardHex(c, i, ap, hl); else cardGlass(c, i, ap, hl);
+    cx.restore();
   });
   const ca = clamp((t - TL.cta) / .5), bar = clamp((t - TL.cta) / 5.0);
-  cx.save(); cx.globalAlpha = ca; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '900 36px Inter'; cx.shadowColor = '#000'; cx.shadowBlur = 10; cx.fillText('COMENTA 1 o 2', SW / 2, 1246); cx.restore();
-  cx.fillStyle = 'rgba(255,255,255,.15)'; cx.fillRect(40, 1262, 640, 6); cx.fillStyle = '#ff5a2a'; cx.fillRect(40, 1262, 640 * bar * ca, 6);
+  cx.save(); cx.globalAlpha = ca; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '900 30px Inter'; cx.shadowColor = '#000'; cx.shadowBlur = 10; cx.fillText('COMENTA 1 o 2', SW / 2, 1238); cx.restore();
+  cx.fillStyle = 'rgba(255,255,255,.15)'; cx.fillRect(SW / 2 - 200, 1256, 400, 5); cx.fillStyle = '#ff5a2a'; cx.fillRect(SW / 2 - 200, 1256, 400 * bar * ca, 5);
 }
 // ---------- subtítulos y marca ----------
 function captions(t) {
@@ -267,6 +303,7 @@ function renderFrame(fr) {
   badge(t); captions(t);
 }
 (async () => {
+  window.CARD_STYLE = new URLSearchParams(location.search).get('cs') || 'A';
   cv = document.getElementById('c'); cx = cv.getContext('2d');
   const j = u => fetch(u).then(r => r.json());
   TL = await j('/episodes/ep01/timeline.json'); VM = await j('/build/audio/ep01/voice_meta.json'); MAN = await j('/episodes/ep01/audio_manifest.json');

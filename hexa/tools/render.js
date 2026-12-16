@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   await new Promise(r => srv.listen(0, r)); const port = srv.address().port;
   const br = await chromium.launch({ args: ['--no-sandbox'] }); const pg = await br.newPage({ viewport: { width: 720, height: 1280 } });
   pg.on('pageerror', e => console.log('PAGEERR', e.message)); pg.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text()));
-  await pg.goto(`http://localhost:${port}/engine/index.html?ep=${ep}`); await pg.waitForFunction('window.READY === true', null, { timeout: 60000 });
+  await pg.goto(`http://localhost:${port}/engine/index.html?ep=${ep}&cs=${process.env.CS||'A'}`); await pg.waitForFunction('window.READY === true', null, { timeout: 60000 });
   const fps = await pg.evaluate('FPS'), dur = await pg.evaluate('TL.duration');
   if (a === '--still') { const dir = c || '/tmp/claude-0/s/819017497194/scratchpad/stills'; fs.mkdirSync(dir, { recursive: true });
     for (const t of b.split(',')) { const d = await pg.evaluate(f => { renderFrame(f); return document.getElementById('c').toDataURL('image/png'); }, Math.round(parseFloat(t) * fps)); fs.writeFileSync(`${dir}/t${t}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('still', t); } }
