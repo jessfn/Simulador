@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="core.js"></script><script src="hensel.js"></script><script src="dog.js"></script><script src="scenes.js"></script><script src="scenes2.js"></script>
+<script>
+const cv = document.getElementById('c'), cx = cv.getContext('2d'); const SW = 720, SH = 1280;
+const P = new URLSearchParams(location.search); const NUM = P.get('n') || '1', SUB = P.get('sub') || '';
+const img = new Image(); img.onload = async () => { await document.fonts.load('900 40px Inter').catch(() => 0);
+  cx.scale(1.5, 1.5);
+  // escena: bosque nocturno con luz roja al fondo
+  const camX = 760, camY = 430, z = 1.15, sc = (SH / 900) * z;
+  cx.save(); cx.translate(SW / 2, SH / 2 + 40); cx.scale(sc, sc); cx.translate(-camX, -camY);
+  sceneBackyard(cx, { t: 106, camX, red: 1, meteor: -1 });
+  cx.restore();
+  // silueta de Hensel mirando hacia la luz
+  const T = document.createElement('canvas'); T.width = SW; T.height = SH; const tx = T.getContext('2d');
+  tx.save(); tx.translate(SW / 2, SH / 2 + 40); tx.scale(sc, sc); tx.translate(-camX, -camY);
+  drawHensel(tx, { x: 690, y: GROUND + 6, dir: 1, scale: .86, t: 1, style: { hasPack: false, headScale: 1.34, hairStyle: 'wavy' }, seed: .4, poseFn: tt => poseAt([[0, 'sadStand']], tt), distFn: () => 0, walkFn: () => 0, reachWorld: [0, 0], lights: [], amb: [0, 0, 0, 0], voice: 0, lift: 0 });
+  tx.restore(); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = 'rgba(6,3,14,.93)'; tx.fillRect(0, 0, SW, SH);
+  cx.save(); cx.shadowColor = 'rgba(255,60,40,.9)'; cx.shadowBlur = 14; cx.drawImage(T, 0, 0); cx.restore(); cx.drawImage(T, 0, 0);
+  // niebla baja
+  for (let i = 0; i < 3; i++) { const g = cx.createLinearGradient(0, SH * (.68 + i * .05), 0, SH * (.95)); g.addColorStop(0, 'rgba(120,60,90,0)'); g.addColorStop(1, `rgba(90,40,70,${.16 + i * .06})`); cx.fillStyle = g; cx.fillRect(0, SH * .6, SW, SH * .4); }
+  // resplandor rojo frontal
+  cx.save(); cx.globalCompositeOperation = 'lighter'; let g = cx.createRadialGradient(SW * .78, SH * .62, 10, SW * .78, SH * .62, 420); g.addColorStop(0, 'rgba(255,60,40,.28)'); g.addColorStop(1, 'rgba(255,60,40,0)'); cx.fillStyle = g; cx.fillRect(0, 0, SW, SH); cx.restore();
+  // oscurecer arriba y abajo para texto
+  g = cx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, 'rgba(0,0,0,.82)'); g.addColorStop(.3, 'rgba(0,0,0,.2)'); g.addColorStop(.62, 'rgba(0,0,0,0)'); g.addColorStop(.8, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,.92)'); cx.fillStyle = g; cx.fillRect(0, 0, SW, SH);
+  // viñeta
+  g = cx.createRadialGradient(SW / 2, SH / 2, SH * .3, SW / 2, SH / 2, SH * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); cx.fillStyle = g; cx.fillRect(0, 0, SW, SH);
+  // grano
+  const r = rng(7); cx.save(); cx.globalAlpha = .06; for (let i = 0; i < 9000; i++) { cx.fillStyle = r() > .5 ? '#fff' : '#000'; cx.fillRect(r() * SW, r() * SH, 1.5, 1.5); } cx.restore();
+  // logo
+  const lw = 600, lh = lw * 756 / 1344; cx.save(); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 40; cx.drawImage(img, (SW - lw) / 2, 120, lw, lh); cx.restore();
+  // línea y texto de capítulo
+  const cy = 1058; cx.save(); cx.textAlign = 'center';
+  const ln = (x1, x2, y) => { const lg = cx.createLinearGradient(x1, 0, x2, 0); lg.addColorStop(0, 'rgba(255,90,60,0)'); lg.addColorStop(.5, 'rgba(255,110,70,.9)'); lg.addColorStop(1, 'rgba(255,90,60,0)'); cx.fillStyle = lg; cx.fillRect(x1, y, x2 - x1, 2); };
+  ln(110, 610, cy - 70);
+  cx.font = '800 30px Inter'; cx.letterSpacing = '14px'; cx.fillStyle = '#ff7a55'; cx.shadowColor = '#ff3a20'; cx.shadowBlur = 14; cx.fillText('CAPÍTULO', SW / 2 + 7, cy - 18);
+  cx.shadowBlur = 30; cx.letterSpacing = '0px'; cx.font = '900 150px Inter'; const tg = cx.createLinearGradient(0, cy, 0, cy + 130); tg.addColorStop(0, '#fff'); tg.addColorStop(1, '#ff9a6a'); cx.fillStyle = tg; cx.strokeStyle = 'rgba(40,5,8,.9)'; cx.lineWidth = 12; cx.lineJoin = 'round'; cx.strokeText(NUM, SW / 2, cy + 125); cx.fillText(NUM, SW / 2, cy + 125);
+  if (SUB) { cx.shadowBlur = 8; cx.font = '700 26px Inter'; cx.letterSpacing = '8px'; cx.fillStyle = 'rgba(255,225,210,.85)'; cx.fillText(SUB, SW / 2 + 4, cy + 178); }
+  ln(110, 610, cy + 198); cx.restore();
+  window.READY = true;
+}; img.src = '../assets/logo.png';
+</script>
