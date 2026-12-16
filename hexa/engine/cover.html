@@ -8,12 +8,12 @@ const img = new Image(); img.onload = async () => { await document.fonts.load('9
   cx.scale(1.5, 1.5);
   // escena: bosque nocturno con luz roja al fondo
   const camX = 760, camY = 430, z = 1.15, sc = (SH / 900) * z;
-  cx.save(); cx.translate(SW / 2, SH / 2 + 40); cx.scale(sc, sc); cx.translate(-camX, -camY);
+  cx.save(); cx.translate(SW / 2, SH / 2 + 185); cx.scale(sc, sc); cx.translate(-camX, -camY);
   sceneBackyard(cx, { t: 106, camX, red: 1, meteor: -1 });
   cx.restore();
   // silueta de Hensel mirando hacia la luz
   const T = document.createElement('canvas'); T.width = SW; T.height = SH; const tx = T.getContext('2d');
-  tx.save(); tx.translate(SW / 2, SH / 2 + 40); tx.scale(sc, sc); tx.translate(-camX, -camY);
+  tx.save(); tx.translate(SW / 2, SH / 2 + 185); tx.scale(sc, sc); tx.translate(-camX, -camY);
   drawHensel(tx, { x: 690, y: GROUND + 6, dir: 1, scale: .86, t: 1, style: { hasPack: false, headScale: 1.34, hairStyle: 'wavy' }, seed: .4, poseFn: tt => poseAt([[0, 'sadStand']], tt), distFn: () => 0, walkFn: () => 0, reachWorld: [0, 0], lights: [], amb: [0, 0, 0, 0], voice: 0, lift: 0 });
   tx.restore(); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = 'rgba(6,3,14,.93)'; tx.fillRect(0, 0, SW, SH);
   cx.save(); cx.shadowColor = 'rgba(255,60,40,.9)'; cx.shadowBlur = 14; cx.drawImage(T, 0, 0); cx.restore(); cx.drawImage(T, 0, 0);
@@ -30,13 +30,13 @@ const img = new Image(); img.onload = async () => { await document.fonts.load('9
   // logo
   const lw = 430, lh = lw * 756 / 1344; cx.save(); cx.shadowColor = '#ff3a20'; cx.shadowBlur = 40; cx.drawImage(img, (SW - lw) / 2, 150, lw, lh); cx.restore();
   // línea y texto de capítulo
-  const cy = 1070; cx.save(); cx.textAlign = 'center';
+  const cy = 470; cx.save(); cx.textAlign = 'center';
   const ln = (x1, x2, y) => { const lg = cx.createLinearGradient(x1, 0, x2, 0); lg.addColorStop(0, 'rgba(255,90,60,0)'); lg.addColorStop(.5, 'rgba(255,110,70,.9)'); lg.addColorStop(1, 'rgba(255,90,60,0)'); cx.fillStyle = lg; cx.fillRect(x1, y, x2 - x1, 2); };
   ln(210, 510, cy - 56);
   cx.font = '800 22px Inter'; cx.letterSpacing = '11px'; cx.fillStyle = '#ff7a55'; cx.shadowColor = '#ff3a20'; cx.shadowBlur = 14; cx.fillText('CAPÍTULO', SW / 2 + 5, cy - 18);
   cx.shadowBlur = 30; cx.letterSpacing = '0px'; cx.font = '900 100px Inter'; const tg = cx.createLinearGradient(0, cy, 0, cy + 90); tg.addColorStop(0, '#fff'); tg.addColorStop(1, '#ff9a6a'); cx.fillStyle = tg; cx.strokeStyle = 'rgba(40,5,8,.9)'; cx.lineWidth = 9; cx.lineJoin = 'round'; cx.strokeText(NUM, SW / 2, cy + 85); cx.fillText(NUM, SW / 2, cy + 85);
   if (SUB) { cx.shadowBlur = 8; cx.font = '700 20px Inter'; cx.letterSpacing = '6px'; cx.fillStyle = 'rgba(255,225,210,.85)'; cx.fillText(SUB, SW / 2 + 3, cy + 130); }
-  ln(210, 510, cy + 150); cx.restore();
+  ln(210, 510, cy + 112); cx.restore();
   window.READY = true;
 }; img.src = '../assets/logo.png';
 </script>
