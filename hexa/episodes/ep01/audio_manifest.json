@@ -1,189 +1,314 @@
 {
  "voices": {
   "narrador": {
-   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
-   "stability": 0.45,
-   "style": 0.45,
-   "fx": "narr"
+   "voice_id": "6THLzUhwFJenQdDjg84s",
+   "owner": "7e6fd7cf0c0117e4bf067023849dbd58fc4c86bc535bb00d126769de7067d03f",
+   "stability": 0.5,
+   "style": 0.0,
+   "fx": "narr",
+   "model": "eleven_v3"
   },
   "hensel": {
-   "voice_id": "JIfdwGbJNfJKbPNRYqP2",
-   "stability": 0.35,
-   "style": 0.6,
-   "fx": ""
+   "voice_id": "1tDEBGOo8EqEPApM49eJ",
+   "owner": "b11ba57b5815bf861c2cb764605fd53a9544948008706505e87a2765ac4b5717",
+   "stability": 0.0,
+   "style": 0.0,
+   "fx": "",
+   "model": "eleven_v3"
   },
-  "mara": {
-   "voice_id": "2aDqA8lxxUgkAZpuP7vg",
-   "stability": 0.4,
-   "style": 0.5,
-   "fx": "phone"
+  "papa": {
+   "voice_id": "9gm2jXcKEKzgaypKoOlk",
+   "owner": "8883797966db5398683f6b2a07748ea4e24db413b6d8bcf3ea7ec023a41cc2a4",
+   "stability": 0.0,
+   "style": 0.0,
+   "fx": "",
+   "model": "eleven_v3"
   },
-  "sombra": {
-   "voice_id": "N2lVS1w4EtoT3dr4eOWO",
-   "stability": 0.3,
-   "style": 0.7,
-   "fx": "demon"
+  "mama": {
+   "voice_id": "22VndfJPBU7AZORAZZTT",
+   "owner": "0a46bf97cbf9ca0fd3bbcc0ebe9f20e72356d50168c024e9f95db0dffe59e1d1",
+   "stability": 0.0,
+   "style": 0.0,
+   "fx": "",
+   "model": "eleven_v3"
+  },
+  "papa_m": {
+   "voice_id": "9gm2jXcKEKzgaypKoOlk",
+   "owner": "8883797966db5398683f6b2a07748ea4e24db413b6d8bcf3ea7ec023a41cc2a4",
+   "stability": 0.0,
+   "style": 0.0,
+   "fx": "muffle",
+   "model": "eleven_v3"
+  },
+  "mama_m": {
+   "voice_id": "22VndfJPBU7AZORAZZTT",
+   "owner": "0a46bf97cbf9ca0fd3bbcc0ebe9f20e72356d50168c024e9f95db0dffe59e1d1",
+   "stability": 0.0,
+   "style": 0.0,
+   "fx": "muffle",
+   "model": "eleven_v3"
+  },
+  "bully1": {
+   "voice_id": "p7cwnUviDFhhX9y8sG2Q",
+   "owner": "5eef60c8dd3b53b289bde9bb1a636e292cbde5e2b54e605e013bf710e39936b1",
+   "stability": 0.5,
+   "style": 0.0,
+   "fx": "",
+   "model": "eleven_v3"
+  },
+  "bully2": {
+   "voice_id": "P5oKQC0uccAVbhCpX8GX",
+   "owner": "1e1d886b28605ea8c8d4a90a054cbe2f355504af3d2b75302ca92313396f0d6d",
+   "stability": 0.5,
+   "style": 0.0,
+   "fx": "",
+   "model": "eleven_v3"
   }
  },
  "lines": [
   {
    "id": "n01",
    "v": "narrador",
-   "t": "Todos nacemos con algo escondido... y casi nadie lo descubre jamás."
+   "t": "[softly, sadly] Hay casas donde el ruido más fuerte... no viene de la calle."
+  },
+  {
+   "id": "pm1",
+   "v": "papa_m",
+   "t": "[shouting angrily] ¡Ya te dije que no alcanza el dinero, ya basta!"
+  },
+  {
+   "id": "mm1",
+   "v": "mama_m",
+   "t": "[shouting, voice breaking] ¡Nunca estás aquí, y cuando estás, solo gritas!"
+  },
+  {
+   "id": "h00",
+   "v": "hensel",
+   "t": "[whispers] [sniffles] Shhh... no los escuches, Peluchín. Aquí estamos tú y yo."
+  },
+  {
+   "id": "b01",
+   "v": "bully1",
+   "t": "[laughs] ¡Miren, ahí viene el rarito!"
+  },
+  {
+   "id": "b02",
+   "v": "bully2",
+   "t": "[mocking] ¿Y esos zapatos? ¿Son de tu abuelo o qué?"
+  },
+  {
+   "id": "b03",
+   "v": "bully1",
+   "t": "[mocking] ¡Oye, contesta! ¿Qué, no tienes voz?"
   },
   {
    "id": "h01",
    "v": "hensel",
-   "t": "Uf... ya es tardísimo. Mi mamá me va a matar."
+   "t": "[nervous, trembling, small voice] Déjenme... por favor... yo no hice nada."
   },
   {
-   "id": "m01",
-   "v": "mara",
-   "t": "¡Hensel! ¿Dónde estás? Hay apagones en todo el barrio, y la gente dice que vio luces raras."
+   "id": "b04",
+   "v": "bully2",
+   "t": "[laughs hard] ¡Uy, va a llorar! ¡Va a llorar!"
   },
   {
    "id": "h02",
    "v": "hensel",
-   "t": "Tranquila, Mara. Corto por el callejón y llego en cinco minutos."
+   "t": "[sighs, sad] Solo quiero llegar a casa... con Peluchín."
   },
   {
    "id": "h03",
    "v": "hensel",
-   "t": "Qué raro... ¿por qué brilla esa pared?"
+   "t": "[excited, happy, laughing] ¡Peluchín! ¡Ya llegué, amiguito!"
   },
   {
    "id": "h04",
    "v": "hensel",
-   "t": "Es como un hexágono... y está latiendo."
+   "t": "[laughs softly, warm] Tú sí me esperas todos los días... ¿verdad?"
+  },
+  {
+   "id": "p01",
+   "v": "papa",
+   "t": "[shouting angrily] ¡Estoy harto, harto de todo esto!"
+  },
+  {
+   "id": "m01",
+   "v": "mama",
+   "t": "[crying, angry, shouting] ¡Y yo estoy harta de ti! ¡Siempre es lo mismo!"
   },
   {
    "id": "h05",
    "v": "hensel",
-   "t": "¡Aaah! ¿Qué me está pasando?"
+   "t": "[whispers gently] Ven, Peluchín... vamos a jugar. Así no se oye nada."
   },
   {
-   "id": "h05b",
+   "id": "h06",
    "v": "hensel",
-   "t": "Me siento mal... todo me da vueltas..."
+   "t": "[softly, smiling through tears] Tú nunca te enojas conmigo... eres mi mejor amigo."
   },
   {
-   "id": "s01",
-   "v": "sombra",
-   "t": "Por fin despiertas, Hensel. Te hemos esperado muchísimo tiempo."
+   "id": "p02",
+   "v": "papa",
+   "t": "[shouting furiously] ¡Cállate de una vez!"
+  },
+  {
+   "id": "m02",
+   "v": "mama",
+   "t": "[shouting, voice breaking] ¡No me digas que me calle!"
   },
   {
    "id": "h07",
    "v": "hensel",
-   "t": "¿Quién eres? ¿Cómo sabes mi nombre?"
+   "t": "[crying, desperate, shouting] ¡Ya paren, por favor! ¡Ya no se griten!"
   },
   {
-   "id": "s02",
-   "v": "sombra",
-   "t": "Entrégame el Hexa... o te lo arrancaré."
+   "id": "m03",
+   "v": "mama",
+   "t": "[gasps, terrified] ¡Hensel!"
+  },
+  {
+   "id": "p03",
+   "v": "papa",
+   "t": "[shaken, voice breaking, horrified] Hijo... yo no quise... no fue mi intención..."
   },
   {
    "id": "h08",
    "v": "hensel",
-   "t": "¡Aléjate de mí!"
+   "t": "[sobbing hard] ¡Siempre dicen que me quieren... pero solo gritan!"
+  },
+  {
+   "id": "m04",
+   "v": "mama",
+   "t": "[crying, calling out desperately] ¡Hensel! ¡Hensel, espera!"
+  },
+  {
+   "id": "h09",
+   "v": "hensel",
+   "t": "[sobbing quietly, sniffling] Peluchín... yo solo quería que estuvieran bien..."
+  },
+  {
+   "id": "h10",
+   "v": "hensel",
+   "t": "[whispers, in awe] ¿Qué... fue eso?"
   },
   {
    "id": "n02",
    "v": "narrador",
-   "t": "El poder de Hexa acaba de despertar. ¿Qué hará Hensel ahora? Tú decides."
+   "t": "[mysterious, low] Esa noche, algo cayó del cielo... y desde el bosque, una luz roja lo estaba llamando."
   },
   {
    "id": "n03",
    "v": "narrador",
-   "t": "Opción uno: pelear contra la Sombra. Opción dos: huir y buscar a Mara. Opción tres: preguntarle a la Sombra qué quiere. Comenta tu número, y la opción más votada será el próximo capítulo."
+   "t": "[warm, intense] ¿Qué hará Hensel? Opción uno: seguir la luz roja. Opción dos: irse a otro lugar. Comenta uno o dos, y la más votada será el próximo capítulo."
   }
  ],
  "sfx": [
   {
-   "id": "wind",
-   "p": "night city ambience, soft wind, distant traffic hum, lonely atmosphere",
-   "d": 22
+   "id": "door_soft",
+   "p": "bedroom door closing softly, wooden click",
+   "d": 1.5
   },
   {
-   "id": "steps",
-   "p": "single person walking on concrete pavement, sneakers, steady footsteps, 8 steps",
-   "d": 6
+   "id": "door_slam",
+   "p": "heavy house door slamming shut, wooden bang",
+   "d": 1.6
   },
   {
-   "id": "buzz",
-   "p": "smartphone vibrating on a table twice, short, then notification buzz",
+   "id": "back_door",
+   "p": "back door of a house opening quickly then footsteps running out onto grass",
+   "d": 3
+  },
+  {
+   "id": "bark",
+   "p": "small dog barking happily three times, excited puppy-like schnauzer",
    "d": 2.5
   },
   {
-   "id": "hum",
-   "p": "low electrical transformer hum with faint crackle, eerie",
-   "d": 12
+   "id": "whimper",
+   "p": "small dog whimpering softly, worried",
+   "d": 2.5
   },
   {
-   "id": "heart",
-   "p": "deep slow heartbeat thump, cinematic, 4 beats",
-   "d": 5
-  },
-  {
-   "id": "sting",
-   "p": "cinematic logo reveal, deep impact boom with shimmering magical riser and metallic ring",
-   "d": 5
-  },
-  {
-   "id": "charge",
-   "p": "magical energy charging up, rising electric crackle with glowing hum, fantasy",
-   "d": 4
-  },
-  {
-   "id": "burst",
-   "p": "powerful magical energy shockwave burst with bass boom and glass shatter",
+   "id": "growl_dog",
+   "p": "small dog growling low then barking sharply at something in the woods",
    "d": 3.5
   },
   {
-   "id": "whoosh",
-   "p": "fast cinematic whoosh swoosh",
-   "d": 1.2
-  },
-  {
-   "id": "growl",
-   "p": "dark demonic shadow creature growl, low, reverberant",
-   "d": 3
-  },
-  {
-   "id": "shadowin",
-   "p": "dark ominous whooshing ghost materialising, low rumble with whispering",
-   "d": 3
-  },
-  {
-   "id": "shield",
-   "p": "magical energy shield hum activating, humming bright arcane chime and impact",
-   "d": 3
-  },
-  {
-   "id": "hit",
-   "p": "huge impact explosion boom of magic hitting a barrier, cinematic",
-   "d": 3.5
-  },
-  {
-   "id": "pop",
-   "p": "soft UI pop notification sound, short bright",
-   "d": 0.8
-  },
-  {
-   "id": "tick",
-   "p": "clock ticking countdown, tense, 6 ticks",
+   "id": "pant",
+   "p": "small happy dog panting and tail wagging, paws on wooden floor",
    "d": 4
+  },
+  {
+   "id": "kids_laugh",
+   "p": "group of school kids mocking laughter, cruel teasing, schoolyard",
+   "d": 4
+  },
+  {
+   "id": "bell",
+   "p": "distant school bell ringing and kids chatter in a schoolyard",
+   "d": 6
+  },
+  {
+   "id": "books",
+   "p": "school backpack and books falling and scattering on the ground",
+   "d": 1.8
+  },
+  {
+   "id": "run_grass",
+   "p": "child running fast on grass at night, breathing hard, footsteps",
+   "d": 5
+  },
+  {
+   "id": "thud",
+   "p": "muffled off-screen thump, then a sharp gasp and sudden silence, dramatic cinematic, not graphic",
+   "d": 2
+  },
+  {
+   "id": "ring",
+   "p": "high pitched ringing tinnitus fading slowly with muffled heartbeat, emotional shock",
+   "d": 5
+  },
+  {
+   "id": "frame_fall",
+   "p": "picture frame falling from a wall and glass cracking on a wooden floor",
+   "d": 2
+  },
+  {
+   "id": "crickets",
+   "p": "quiet night in a forest backyard, crickets, soft wind in trees, distant owl",
+   "d": 20
+  },
+  {
+   "id": "meteor",
+   "p": "fiery meteor streaking across the night sky with a rising whoosh, then a distant deep impact boom and rumble",
+   "d": 7
+  },
+  {
+   "id": "red_hum",
+   "p": "eerie low pulsing energy hum, mystical glowing light in the forest, deep drone and soft crackle",
+   "d": 14
+  },
+  {
+   "id": "sob",
+   "p": "child crying and sniffling quietly, breath shaky",
+   "d": 5
+  },
+  {
+   "id": "room_tone",
+   "p": "quiet child bedroom at night, soft room tone with muffled adults arguing in distant room",
+   "d": 20
   }
  ],
  "music": [
   {
-   "id": "mus_a",
-   "p": "dark cinematic suspense instrumental for an animated mystery fantasy series, low cello and pulsing synth bass, soft piano motifs, slowly building tension, no vocals",
-   "ms": 50000
+   "id": "mus_sad",
+   "p": "melancholic emotional solo piano with soft strings, slow, tender sadness of childhood, gentle, subtle rising tension towards the end, no vocals, cinematic",
+   "ms": 70000
   },
   {
-   "id": "mus_b",
-   "p": "epic cinematic action fantasy instrumental, big war drums, brass, powerful strings ostinato, choir pads, intense cliffhanger energy ending on a big hit, no vocals",
-   "ms": 40000
+   "id": "mus_myst",
+   "p": "mysterious cinematic suspense, deep drone with rising synth pulses and soft choir, wonder and fear, a glowing red light in the dark forest, builds to an unresolved ending, no vocals",
+   "ms": 42000
   }
  ]
 }

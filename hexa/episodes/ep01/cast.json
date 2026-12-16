@@ -1,0 +1,26 @@
+{
+ "kid": {
+  "voice_id": "1tDEBGOo8EqEPApM49eJ",
+  "owner": "b11ba57b5815bf861c2cb764605fd53a9544948008706505e87a2765ac4b5717"
+ },
+ "papa": {
+  "voice_id": "9gm2jXcKEKzgaypKoOlk",
+  "owner": "8883797966db5398683f6b2a07748ea4e24db413b6d8bcf3ea7ec023a41cc2a4"
+ },
+ "mama": {
+  "voice_id": "22VndfJPBU7AZORAZZTT",
+  "owner": "0a46bf97cbf9ca0fd3bbcc0ebe9f20e72356d50168c024e9f95db0dffe59e1d1"
+ },
+ "b1": {
+  "voice_id": "p7cwnUviDFhhX9y8sG2Q",
+  "owner": "5eef60c8dd3b53b289bde9bb1a636e292cbde5e2b54e605e013bf710e39936b1"
+ },
+ "b2": {
+  "voice_id": "P5oKQC0uccAVbhCpX8GX",
+  "owner": "1e1d886b28605ea8c8d4a90a054cbe2f355504af3d2b75302ca92313396f0d6d"
+ },
+ "narr": {
+  "voice_id": "6THLzUhwFJenQdDjg84s",
+  "owner": "7e6fd7cf0c0117e4bf067023849dbd58fc4c86bc535bb00d126769de7067d03f"
+ }
+}

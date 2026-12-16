@@ -18,6 +18,7 @@ FX = {
     "": "",
     "narr": "highpass=f=70,equalizer=f=200:t=q:w=1:g=2,aecho=0.8:0.5:35:0.12",
     "phone": "highpass=f=450,lowpass=f=3200,acompressor=threshold=0.05:ratio=6,volume=1.4",
+    "muffle": "lowpass=f=900,highpass=f=120,aecho=0.7:0.6:40:0.25,volume=0.9",
     "demon": "asetrate=44100*0.82,aresample=44100,atempo=1.1,aecho=0.8:0.8:60|120:0.35|0.2,equalizer=f=120:t=q:w=1:g=5",
 }
 
@@ -37,13 +38,21 @@ def post(path, body, dest):
     raise SystemExit(f"fallo {dest}")
 
 
+_added = set()
+def ensure_voice(v):
+    if not v.get("owner") or v["voice_id"] in _added: return
+    _added.add(v["voice_id"])
+    try:
+        r = urllib.request.Request(f"{API}/voices/add/{v['owner']}/{v['voice_id']}", json.dumps({"new_name": "hexa_" + v["voice_id"][:6]}).encode(), {"Content-Type": "application/json"}); urllib.request.urlopen(r, timeout=60)
+    except Exception as e: print("add voz:", str(e)[:60])
+
+
 def tts(l):
     v = man["voices"][l["v"]]
     raw = f"{out}/{l['id']}_raw.mp3"
-    post(f"/text-to-speech/{v['voice_id']}?output_format=mp3_44100_128", {
-        "text": l["t"], "model_id": "eleven_multilingual_v2",
-        "voice_settings": {"stability": v["stability"], "similarity_boost": 0.8, "style": v["style"], "use_speaker_boost": True}},
-        raw)
+    ensure_voice(v)
+    vs = {"stability": v["stability"]} if v.get("model") == "eleven_v3" else {"stability": v["stability"], "similarity_boost": 0.8, "style": v["style"], "use_speaker_boost": True}
+    post(f"/text-to-speech/{v['voice_id']}?output_format=mp3_44100_128", {"text": l["t"], "model_id": v.get("model", "eleven_multilingual_v2"), "voice_settings": vs}, raw)
     wav = f"{out}/{l['id']}.wav"
     if not os.path.exists(wav):
         af = FX[v["fx"]]
@@ -61,7 +70,7 @@ def music(m):
     post("/music?output_format=mp3_44100_128", {"prompt": m["p"], "music_length_ms": m["ms"]}, mp3)
 
 
-with cf.ThreadPoolExecutor(4) as ex:
+with cf.ThreadPoolExecutor(3) as ex:
     list(ex.map(tts, man["lines"]))
     list(ex.map(sfx, man["sfx"]))
     list(ex.map(music, man["music"]))

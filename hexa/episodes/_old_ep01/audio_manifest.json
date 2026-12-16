@@ -1,0 +1,189 @@
+{
+ "voices": {
+  "narrador": {
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "stability": 0.45,
+   "style": 0.45,
+   "fx": "narr"
+  },
+  "hensel": {
+   "voice_id": "JIfdwGbJNfJKbPNRYqP2",
+   "stability": 0.35,
+   "style": 0.6,
+   "fx": ""
+  },
+  "mara": {
+   "voice_id": "2aDqA8lxxUgkAZpuP7vg",
+   "stability": 0.4,
+   "style": 0.5,
+   "fx": "phone"
+  },
+  "sombra": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO",
+   "stability": 0.3,
+   "style": 0.7,
+   "fx": "demon"
+  }
+ },
+ "lines": [
+  {
+   "id": "n01",
+   "v": "narrador",
+   "t": "Todos nacemos con algo escondido... y casi nadie lo descubre jamás."
+  },
+  {
+   "id": "h01",
+   "v": "hensel",
+   "t": "Uf... ya es tardísimo. Mi mamá me va a matar."
+  },
+  {
+   "id": "m01",
+   "v": "mara",
+   "t": "¡Hensel! ¿Dónde estás? Hay apagones en todo el barrio, y la gente dice que vio luces raras."
+  },
+  {
+   "id": "h02",
+   "v": "hensel",
+   "t": "Tranquila, Mara. Corto por el callejón y llego en cinco minutos."
+  },
+  {
+   "id": "h03",
+   "v": "hensel",
+   "t": "Qué raro... ¿por qué brilla esa pared?"
+  },
+  {
+   "id": "h04",
+   "v": "hensel",
+   "t": "Es como un hexágono... y está latiendo."
+  },
+  {
+   "id": "h05",
+   "v": "hensel",
+   "t": "¡Aaah! ¿Qué me está pasando?"
+  },
+  {
+   "id": "h05b",
+   "v": "hensel",
+   "t": "Me siento mal... todo me da vueltas..."
+  },
+  {
+   "id": "s01",
+   "v": "sombra",
+   "t": "Por fin despiertas, Hensel. Te hemos esperado muchísimo tiempo."
+  },
+  {
+   "id": "h07",
+   "v": "hensel",
+   "t": "¿Quién eres? ¿Cómo sabes mi nombre?"
+  },
+  {
+   "id": "s02",
+   "v": "sombra",
+   "t": "Entrégame el Hexa... o te lo arrancaré."
+  },
+  {
+   "id": "h08",
+   "v": "hensel",
+   "t": "¡Aléjate de mí!"
+  },
+  {
+   "id": "n02",
+   "v": "narrador",
+   "t": "El poder de Hexa acaba de despertar. ¿Qué hará Hensel ahora? Tú decides."
+  },
+  {
+   "id": "n03",
+   "v": "narrador",
+   "t": "Opción uno: pelear contra la Sombra. Opción dos: huir y buscar a Mara. Opción tres: preguntarle a la Sombra qué quiere. Comenta tu número, y la opción más votada será el próximo capítulo."
+  }
+ ],
+ "sfx": [
+  {
+   "id": "wind",
+   "p": "night city ambience, soft wind, distant traffic hum, lonely atmosphere",
+   "d": 22
+  },
+  {
+   "id": "steps",
+   "p": "single person walking on concrete pavement, sneakers, steady footsteps, 8 steps",
+   "d": 6
+  },
+  {
+   "id": "buzz",
+   "p": "smartphone vibrating on a table twice, short, then notification buzz",
+   "d": 2.5
+  },
+  {
+   "id": "hum",
+   "p": "low electrical transformer hum with faint crackle, eerie",
+   "d": 12
+  },
+  {
+   "id": "heart",
+   "p": "deep slow heartbeat thump, cinematic, 4 beats",
+   "d": 5
+  },
+  {
+   "id": "sting",
+   "p": "cinematic logo reveal, deep impact boom with shimmering magical riser and metallic ring",
+   "d": 5
+  },
+  {
+   "id": "charge",
+   "p": "magical energy charging up, rising electric crackle with glowing hum, fantasy",
+   "d": 4
+  },
+  {
+   "id": "burst",
+   "p": "powerful magical energy shockwave burst with bass boom and glass shatter",
+   "d": 3.5
+  },
+  {
+   "id": "whoosh",
+   "p": "fast cinematic whoosh swoosh",
+   "d": 1.2
+  },
+  {
+   "id": "growl",
+   "p": "dark demonic shadow creature growl, low, reverberant",
+   "d": 3
+  },
+  {
+   "id": "shadowin",
+   "p": "dark ominous whooshing ghost materialising, low rumble with whispering",
+   "d": 3
+  },
+  {
+   "id": "shield",
+   "p": "magical energy shield hum activating, humming bright arcane chime and impact",
+   "d": 3
+  },
+  {
+   "id": "hit",
+   "p": "huge impact explosion boom of magic hitting a barrier, cinematic",
+   "d": 3.5
+  },
+  {
+   "id": "pop",
+   "p": "soft UI pop notification sound, short bright",
+   "d": 0.8
+  },
+  {
+   "id": "tick",
+   "p": "clock ticking countdown, tense, 6 ticks",
+   "d": 4
+  }
+ ],
+ "music": [
+  {
+   "id": "mus_a",
+   "p": "dark cinematic suspense instrumental for an animated mystery fantasy series, low cello and pulsing synth bass, soft piano motifs, slowly building tension, no vocals",
+   "ms": 50000
+  },
+  {
+   "id": "mus_b",
+   "p": "epic cinematic action fantasy instrumental, big war drums, brass, powerful strings ostinato, choir pads, intense cliffhanger energy ending on a big hit, no vocals",
+   "ms": 40000
+  }
+ ]
+}
